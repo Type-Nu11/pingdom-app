@@ -55,7 +55,7 @@ export default function MyCommunityPostsScreen({ onBack, onOpenPost, onEditPost 
     <TranslationAttributionNotice />
     {query.isPending ? <LoadingState fill /> : query.isError && !posts.length
       ? <ApiErrorState fill error={query.error} onBack={onBack} onRetry={() => void query.refetch()} />
-      : <FlatList contentContainerStyle={LIST_CONTENT_STYLE} data={posts} refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} keyExtractor={post => String(post.postId)}
+      : <FlatList initialNumToRender={5} windowSize={3} contentContainerStyle={LIST_CONTENT_STYLE} data={posts} refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} keyExtractor={post => String(post.postId)}
         renderItem={({ item }) => <OwnPost post={item} onOpenPost={onOpenPost} onEditPost={onEditPost} />}
         ListEmptyComponent={<Label>{t('editContent.emptyPosts')}</Label>}
         ListFooterComponent={query.hasNextPage ? <Button label={t('editContent.loadMore')} loading={query.isFetchingNextPage}

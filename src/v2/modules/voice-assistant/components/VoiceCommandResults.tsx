@@ -146,7 +146,7 @@ function PlaceCard({ place, imageUrl, onReserve, onOpen }: { place: VoicePlaceFa
           <Stop offset="0" stopColor="#000" stopOpacity="0" /><Stop offset="0.5" stopColor="#000" stopOpacity="0.45" /><Stop offset="1" stopColor="#000" stopOpacity="1" />
         </LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#assistantCardShade)" /></Svg>
       </CardShade>
-      <TranslatedPlaceName name={place.name}>{(name, actions) => <CardFooter>
+      <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <CardFooter>
         <CardName {...actions} numberOfLines={2}>{name}</CardName>
         <StarIcon />
       </CardFooter>}</TranslatedPlaceName>

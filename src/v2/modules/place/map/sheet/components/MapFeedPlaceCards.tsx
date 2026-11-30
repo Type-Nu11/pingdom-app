@@ -320,7 +320,7 @@ export const RecommendationFeaturedCard = ({
           style={styles.cardBookmarkStar}
         />
         <View style={styles.placeCardBody}>
-          <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={[styles.placeCardName, isFigmaCard && styles.reservationPlaceCardName]}>
+          <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={[styles.placeCardName, isFigmaCard && styles.reservationPlaceCardName]}>
             {name || t('map.sheet.placeMissing')}
           </AppText>}</TranslatedPlaceName>
         </View>
@@ -377,7 +377,7 @@ export const RecommendationGridCard = ({
         style={styles.gridBookmarkStar}
       />
       <View style={styles.gridCardBody}>
-        <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.gridCardName}>
+        <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.gridCardName}>
           {name || t('map.sheet.placeMissing')}
         </AppText>}</TranslatedPlaceName>
         <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.gridCardDistance}>{place.address}</AppText>
@@ -428,7 +428,7 @@ export const PlaceTrendCard = ({
       <BookmarkStar onPhoto selected={bookmarked} />
     </Pressable>
     <View style={styles.homeTrendCardBody}>
-      <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.homeTrendCardName}>
+      <TranslatedPlaceName placeId={place.placeId} name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.homeTrendCardName}>
         {name || t('map.sheet.placeMissing')}
       </AppText>}</TranslatedPlaceName>
       <AppText numberOfLines={1} style={styles.homeTrendCardDistance}>
@@ -489,7 +489,7 @@ export const ExpandedPlaceCard = ({
       <BookmarkStar onPhoto selected={bookmarked} />
     </Pressable>
     <View style={styles.homeGridCardBody}>
-      <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.homeGridCardName}>{name}</AppText>}</TranslatedPlaceName>
+      <TranslatedPlaceName placeId={place.placeId} name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.homeGridCardName}>{name}</AppText>}</TranslatedPlaceName>
       <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.homeGridCardDistance}>{place.address}</AppText>
     </View>
   </Pressable>

@@ -10,7 +10,7 @@ import { formatCommunityTime } from '../model/communityTime';
 import { textStyleCss } from '../../../shared/theme/typography';
 import type { CommunityComment } from '../api/communityApi';
 import CommunityTranslationActions from './CommunityTranslationActions';
-import { useCommunityTranslation } from '../hooks/useCommunityTranslation';
+import { useCommentTranslation } from '../hooks/useCommunityTranslation';
 
 export type CommentItemProps = {
   comment: CommunityComment;
@@ -42,7 +42,7 @@ export default function CommentItem({
   const { i18n, t } = useTranslation();
   const theme = useTheme();
   const authorName = comment.authorName ?? '';
-  const translation = useCommunityTranslation(`comment-${comment.commentId}`, [comment.content ?? '']);
+  const translation = useCommentTranslation(comment.commentId, comment.content ?? '');
   const content = translation.texts[0];
   const relativeTime = formatCommunityTime(comment.createdAt, now, i18n.language);
   const isReply = variant === 'reply';

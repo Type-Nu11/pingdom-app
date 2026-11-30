@@ -144,7 +144,9 @@ function SearchResultGroup({ items, label, onSelect, styles }: {
           style={styles.resultItem}
           onPress={() => onSelect(place)}
         >
-          <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.resultName}>{name}</AppText>}</TranslatedPlaceName>
+          <TranslatedPlaceName placeId={place.isRegisteredPlace ? Number(place.id) : undefined} name={place.name}>
+            {(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.resultName}>{name}</AppText>}
+          </TranslatedPlaceName>
           <AppText numberOfLines={1} style={styles.resultAddress}>
             {place.roadAddress || place.address}
           </AppText>

@@ -13,6 +13,7 @@ export type CommunityPlaceCardProps = {
   /** Deleted or otherwise unavailable place: dimmed, name only. */
   muted?: boolean;
   name: string;
+  placeId?: number | null;
   region?: string | null;
   testID?: string;
   /** Rendered right after the name (detail: chevron or busy spinner). */
@@ -30,6 +31,7 @@ export default function CommunityPlaceCard({
   imageUrl,
   muted = false,
   name,
+  placeId,
   nameAccessory,
   region,
   testID,
@@ -50,7 +52,7 @@ export default function CommunityPlaceCard({
       ) : null}
       <Info>
         {meta ? <Meta numberOfLines={1} testID={testID ? `${testID}-meta` : undefined}>{meta}</Meta> : null}
-        <TranslatedPlaceName name={name}>{(translated, actions) => <NameRow>
+        <TranslatedPlaceName placeId={muted ? undefined : placeId} name={name}>{(translated, actions) => <NameRow>
           <Name {...actions} $muted={muted} numberOfLines={1}>{translated}</Name>
           {nameAccessory}
         </NameRow>}</TranslatedPlaceName>

@@ -157,7 +157,7 @@ const FavoritePlaceRow = ({
     >
       <View style={styles.placeHeading}>
         <View style={styles.placeText}>
-          <TranslatedPlaceName name={place.name}>{(name, actions) => <View style={styles.nameRow}>
+          <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <View style={styles.nameRow}>
             <AppText {...actions} accessibilityLabel={name} ellipsizeMode="tail" numberOfLines={1} style={styles.placeName}>{name}</AppText>
             <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.placeCategory}>{t(`map.categories.${getFavoriteCategory(place)}`)}</AppText>
           </View>}</TranslatedPlaceName>

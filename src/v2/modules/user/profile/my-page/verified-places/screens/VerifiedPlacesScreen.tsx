@@ -98,7 +98,7 @@ export default function VerifiedPlacesScreen({ onBack, onOpenReview }: VerifiedP
         onEndReachedThreshold={0.5}
         renderItem={({ item: entry }) => (
           cardWidth === null ? null : entry.place ? (
-            <VerifiedPlaceCard
+            <VerifiedPlaceCard placeId={entry.placeId}
               width={cardWidth}
               address={entry.place.address}
               favorited={bookmarkedPlaceIds.has(entry.placeId)}

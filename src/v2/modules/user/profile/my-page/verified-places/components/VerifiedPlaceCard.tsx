@@ -26,6 +26,7 @@ type VerifiedPlaceCardProps = {
   favorited: boolean;
   imageUrl: string | null;
   name: string;
+  placeId?: number | null;
   onPress: () => void;
   onToggleFavorite: () => void;
 };
@@ -36,6 +37,7 @@ export default function VerifiedPlaceCard({
   favorited,
   imageUrl,
   name,
+  placeId,
   onPress,
   onToggleFavorite,
 }: VerifiedPlaceCardProps) {
@@ -86,7 +88,7 @@ export default function VerifiedPlaceCard({
             </Svg>
           </GradientLayer>
           <TextBlock testID="v2-verified-place-card-text">
-            <TranslatedPlaceName name={name}>{(translated, actions) => <Name {...actions} numberOfLines={2} maxFontSizeMultiplier={2}>{translated}</Name>}</TranslatedPlaceName>
+            <TranslatedPlaceName placeId={placeId} name={name}>{(translated, actions) => <Name {...actions} numberOfLines={2} maxFontSizeMultiplier={2}>{translated}</Name>}</TranslatedPlaceName>
             <Address numberOfLines={1} maxFontSizeMultiplier={2}>{address}</Address>
           </TextBlock>
           <FavoriteButton

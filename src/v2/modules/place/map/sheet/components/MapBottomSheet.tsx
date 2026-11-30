@@ -9,8 +9,6 @@ import TranslationAttribution, { useTranslationAttribution } from '../../../tran
 import { liquidGlass } from '../../../../../shared/theme/liquidGlass';
 import PlaceNameTranslation from '../../../translation/PlaceNameTranslation';
 import TranslatedPlaceName from '../../../../../shared/translation/TranslatedPlaceName';
-import { useContentTranslation } from '../../../../../shared/translation/useContentTranslation';
-import ContentTranslationActions from '../../../../../shared/translation/ContentTranslationActions';
 import Skeleton, { SkeletonGroup, SkeletonBlock } from '../../../../../shared/components/Skeleton';
 import DetailBackAsset from '../../../../../../assets/v2/icons/place/detail-back.svg';
 import DetailBookmarkAsset from '../../../../../../assets/v2/icons/place/detail-bookmark.svg';
@@ -226,8 +224,9 @@ const ResultRow = ({
   <Pressable onPress={onPress} style={({ pressed }) => [styles.resultRow, pressed && styles.pressed]}>
     <View style={styles.resultThumbnail}><UnavailableStateIcon size={40} /></View>
     <View style={styles.resultTextBody}>
-      <TranslatedPlaceName name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.resultName}>{name}</AppText>}</TranslatedPlaceName>
-      <AppText numberOfLines={1} style={styles.resultAddress}>{place.address}</AppText>
+      <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.resultName}>{name}</AppText>}</TranslatedPlaceName>
+      <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>{(address, actions) =>
+        <AppText {...actions} numberOfLines={1} style={styles.resultAddress}>{address}</AppText>}</TranslatedPlaceName>
     </View>
     <AppText style={styles.resultDistance}>{formatDistance(place, i18n.language)}</AppText>
   </Pressable>
@@ -434,7 +433,7 @@ const PreviewContent = ({
       <View {...sheetPanHandlers} style={styles.previewHeader} testID="place-preview-drag-header">
         <View style={styles.previewSummary}>
           <PlaceNameTranslation
-            attributionPlacement="photos"
+            placeId={place.id}
             onTranslationChange={translationAttribution.onTranslationChange}
             original={place.name}
             maxNameLength={10}
@@ -470,9 +469,10 @@ const PreviewContent = ({
                 ) : null}
               </View>
             ) : null}
-            <AppText accessibilityLabel={formatPreviewLocation(place, i18n.language)} ellipsizeMode="tail" numberOfLines={1} style={styles.previewAddress}>
-              {formatPreviewLocation(place, i18n.language)}
-            </AppText>
+            <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>{(address, actions) =>
+            <AppText {...actions} accessibilityLabel={formatPreviewLocation({ ...place, address }, i18n.language)} ellipsizeMode="tail" numberOfLines={1} style={styles.previewAddress}>
+              {formatPreviewLocation({ ...place, address }, i18n.language)}
+            </AppText>}</TranslatedPlaceName>
           </Pressable>
         </View>
         <Pressable
@@ -699,7 +699,6 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
 }) => {
   const { t } = useTranslation();
   const styles = useMapSheetStyles();
-  const translation = useContentTranslation(`place-review:${review.placeId}:${review.reviewId ?? review.createdAt}`, [review.text]);
 
   const deletion = useDeletePlaceReview(review.placeId, review.reviewId);
   const deleteAction = useContentDeletion(() => deletion.mutateAsync(), undefined, `${review.placeId}:${review.reviewId}`);
@@ -714,14 +713,13 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
         {review.isOwnReview ? <OwnerContentActions busy={deleteAction.busy} onDelete={review.placeId && review.reviewId ? deleteAction.confirm : undefined} key={`${placeName}-${review.reviewId ?? review.createdAt}-${review.text}`} onEdit={review.onEdit} /> : null}
       </View>
       <AppText
-        {...translation.textActions}
+
         ellipsizeMode="tail"
         numberOfLines={variant === 'summary' ? 2 : undefined}
         style={styles.detailReviewText}
       >
-        {translation.texts[0]}
+        {review.text}
       </AppText>
-      <ContentTranslationActions translation={translation} />
       {review.imageUrls?.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.detailReviewImageStrip} contentContainerStyle={styles.detailReviewImageGrid}>
           {review.imageUrls.map((url, photoIndex) => (
@@ -924,7 +922,7 @@ const ExpandedPlaceContent = ({
     >
       <View style={styles.detailHeading} testID="place-detail-drag-heading">
         <PlaceNameTranslation
-            attributionPlacement="photos"
+            placeId={place.id}
             onTranslationChange={translationAttribution.onTranslationChange}
           original={place.name}
           nameStyle={styles.detailTitle}
@@ -1039,7 +1037,8 @@ const ExpandedPlaceContent = ({
           <View style={styles.detailInfoBlock}>
             <View style={styles.detailInfoRow}>
               <DetailPinAsset />
-              <AppText style={styles.detailInfoText}>{detailAddress}</AppText>
+              <TranslatedPlaceName placeId={detailAddress === place.address ? place.id : undefined} field="ADDRESS" name={detailAddress}>{(address, actions) =>
+                <AppText {...actions} style={styles.detailInfoText}>{address}</AppText>}</TranslatedPlaceName>
             </View>
             {fallbackContent ? (
               <>
@@ -1092,7 +1091,8 @@ const ExpandedPlaceContent = ({
           {fallbackContent?.summary ? (
             <View style={styles.detailSection}>
               <AppText style={styles.detailSectionTitle}>{t('map.detail.description')}</AppText>
-              <AppText style={styles.detailInfoText}>{fallbackContent.summary}</AppText>
+              <TranslatedPlaceName placeId={place.id} field={fallbackContent.summaryField ?? 'TOURIST_SUMMARY'} name={fallbackContent.summary}>{(summary, actions) =>
+                <AppText {...actions} style={styles.detailInfoText}>{summary}</AppText>}</TranslatedPlaceName>
             </View>
           ) : null}
 

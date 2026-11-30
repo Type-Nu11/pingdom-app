@@ -117,21 +117,6 @@ PODS:
   - GoogleDataTransport (10.1.1):
     - nanopb (~> 3.30910.0)
     - PromisesObjC (~> 2.4)
-  - GoogleMLKit/LanguageID (8.0.0):
-    - GoogleMLKit/MLKitCore
-    - MLKitLanguageID (~> 8.0.0)
-  - GoogleMLKit/MLKitCore (8.0.0):
-    - MLKitCommon (~> 13.0.0)
-  - GoogleMLKit/Translate (8.0.0):
-    - GoogleMLKit/MLKitCore
-    - MLKitTranslate (~> 7.0.0)
-  - GoogleToolboxForMac/Defines (4.2.1)
-  - GoogleToolboxForMac/Logger (4.2.1):
-    - GoogleToolboxForMac/Defines (= 4.2.1)
-  - "GoogleToolboxForMac/NSData+zlib (4.2.1)":
-    - GoogleToolboxForMac/Defines (= 4.2.1)
-  - GoogleToolboxForMac/StringEncoding (4.2.1):
-    - GoogleToolboxForMac/Defines (= 4.2.1)
   - GoogleUtilities (8.1.3):
     - GoogleUtilities/AppDelegateSwizzler (= 8.1.3)
     - GoogleUtilities/Environment (= 8.1.3)
@@ -172,29 +157,10 @@ PODS:
   - GoogleUtilities/UserDefaults (8.1.3):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - GTMSessionFetcher/Core (3.5.0)
   - hermes-engine (0.14.1):
     - hermes-engine/Pre-built (= 0.14.1)
   - hermes-engine/Pre-built (0.14.1)
   - KakaoMapsSDK (2.12.19)
-  - MLKitCommon (13.0.0):
-    - GoogleDataTransport (~> 10.0)
-    - GoogleToolboxForMac/Logger (< 5.0, >= 4.2.1)
-    - "GoogleToolboxForMac/NSData+zlib (< 5.0, >= 4.2.1)"
-    - GoogleUtilities/Logger (~> 8.0)
-    - GoogleUtilities/UserDefaults (~> 8.0)
-    - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
-  - MLKitLanguageID (8.0.0):
-    - MLKitNaturalLanguage (~> 9.0)
-  - MLKitNaturalLanguage (9.0.0):
-    - GoogleToolboxForMac/Logger (< 5.0, >= 4.2.1)
-    - "GoogleToolboxForMac/NSData+zlib (< 5.0, >= 4.2.1)"
-    - GoogleToolboxForMac/StringEncoding (< 5.0, >= 4.2.1)
-    - GTMSessionFetcher/Core (< 4.0, >= 3.3.2)
-    - MLKitCommon (~> 13.0)
-  - MLKitTranslate (7.0.0):
-    - MLKitNaturalLanguage (~> 9.0)
-    - SSZipArchive (< 3.0, >= 2.5.5)
   - nanopb (3.30910.0):
     - nanopb/decode (= 3.30910.0)
     - nanopb/encode (= 3.30910.0)
@@ -2472,7 +2438,6 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - SSZipArchive (2.6.0)
   - Yoga (0.0.0)
 
 DEPENDENCIES:
@@ -2496,8 +2461,6 @@ DEPENDENCIES:
   - ExpoSharing (from `../node_modules/expo-sharing/ios`)
   - ExpoSpeechRecognition (from `../node_modules/expo-speech-recognition/ios`)
   - FBLazyVector (from `../node_modules/react-native/Libraries/FBLazyVector`)
-  - GoogleMLKit/LanguageID (= 8.0.0)
-  - GoogleMLKit/Translate (= 8.0.0)
   - GoogleUtilities
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
   - KakaoMapsSDK
@@ -2596,20 +2559,12 @@ SPEC REPOS:
     - FirebaseInstallations
     - FirebaseMessaging
     - GoogleDataTransport
-    - GoogleMLKit
-    - GoogleToolboxForMac
     - GoogleUtilities
-    - GTMSessionFetcher
     - KakaoMapsSDK
-    - MLKitCommon
-    - MLKitLanguageID
-    - MLKitNaturalLanguage
-    - MLKitTranslate
     - nanopb
     - NMapsGeometry
     - NMapsMap
     - PromisesObjC
-    - SSZipArchive
 
 EXTERNAL SOURCES:
   EXApplication:
@@ -2850,16 +2805,9 @@ SPEC CHECKSUMS:
   FirebaseInstallations: 047343aa91fd6a1ebfa3eb374ddecf36a8aaddfd
   FirebaseMessaging: ed18fb50634e6e85b5d3e77e628c21e2c928cc53
   GoogleDataTransport: a24e58982ab3ba2f64d79613e027fe7f57e88539
-  GoogleMLKit: ddd51d7dff36ff28defa69afedd9cdce684fd857
-  GoogleToolboxForMac: d1a2cbf009c453f4d6ded37c105e2f67a32206d8
   GoogleUtilities: 4e0c2ad9fa0d0d18b5c4df8bf57b461cba35b0bb
-  GTMSessionFetcher: 5aea5ba6bd522a239e236100971f10cb71b96ab6
-  hermes-engine: a6ba375ea698d4ca9cd3701738b95c3b572bf7e4
+  hermes-engine: dd3d03a01fa1e253d89ddcc7ec826c50a8164ba7
   KakaoMapsSDK: 23687437c9c72307e0516fb71135752993534ff4
-  MLKitCommon: 26b779f072a182c1603d4c88a101c350cac837b1
-  MLKitLanguageID: ca609e2c8706b01d1123f5d8c65f1ed7d3e385f3
-  MLKitNaturalLanguage: 4c5580068109aaea85809981b8c4cb4675b2100f
-  MLKitTranslate: ab71c9e4a67cc79756d4dae013e47edfca3b57cb
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   NMapsGeometry: 4e02554fa9880ef02ed96b075dc84355d6352479
   NMapsMap: d42874735c5864f1131574378ff4088a2cbf5d92
@@ -2873,7 +2821,7 @@ SPEC CHECKSUMS:
   React: 9b033c7a99e1c8eec40960b6b2e6844e011e8bd1
   React-callinvoker: f64c8d57f45173835b6b9891cda27f1625551972
   React-Core: 7e1136eecefd040dc95b06301778dbfd8a61c32a
-  React-Core-prebuilt: e1bccd0c918a83f2b759911558a61bea8f385ecc
+  React-Core-prebuilt: 2fef2e655e895315def938a16f74933d198f17bd
   React-CoreModules: 5ce99b935ea174a7fedb6c1066dd6b66feae2c04
   React-cxxreact: d45093410e3cd016ea47d4a73a2295a46d6c72bb
   React-debug: eb0f19ff879ad3870dc760b6c21ad56cbb3e4b98
@@ -2937,7 +2885,7 @@ SPEC CHECKSUMS:
   ReactAppDependencyProvider: 8c8beef1d44fe57dfd1fb42a20ba57efba1dcaee
   ReactCodegen: 4e48fba5a97815c61881c0426f039964a3ee93b4
   ReactCommon: 5887143a2b315f8cfc06648302600330a59a4fc4
-  ReactNativeDependencies: c4d3546e970d1bd4a5c7f8a03bf686a6e1d64791
+  ReactNativeDependencies: cdada71a8aef48df6ea17e09e0ba56b8eb34c1f4
   RNCAsyncStorage: e85a99325df9eb0191a6ee2b2a842644c7eb29f4
   RNFBApp: 85a85e2909fea23a4e7c82ca652948059abd57c6
   RNFBMessaging: 474d711be32b6c64cfb658f700599cff4645969f
@@ -2946,9 +2894,8 @@ SPEC CHECKSUMS:
   RNScreens: fb11b7412bcbdc0ffafcaf9174938d998d4e2bc4
   RNSVG: b5bd4454de003a99d3130a3c6a1b1c949c89d37d
   RNWorklets: 84d0520f6c93ba83081931e23726fd0270aebe3f
-  SSZipArchive: 8a6ee5677c8e304bebc109e39cf0da91ccef22ea
   Yoga: e41d64347f52d634dd8c2f6bac33f95081959fd3
 
-PODFILE CHECKSUM: b7072f47b396357bc53defa162874f547af22b4f
+PODFILE CHECKSUM: bbe67ea5862c560b75a4fc3e3da3b869f086f476
 
 COCOAPODS: 1.16.2

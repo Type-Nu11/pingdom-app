@@ -168,6 +168,7 @@ export default function CommunityBottomSheet({
 
   const renderPost: ListRenderItem<CommunityPostSummary & { postId: number }> = ({ item }) => (
     <PostCard
+      translateContent={snapPoint !== 'collapsed'}
       categoryName={selectedCategoryName}
       now={now}
       onOpenOverflow={(anchor) => setOverflowMenu({
@@ -294,6 +295,8 @@ export default function CommunityBottomSheet({
                 contentContainerStyle={LIST_CONTENT_STYLE}
                 contentOffset={{ x: 0, y: scrollOffsetByFeed[feedKey] ?? 0 }}
                 data={posts}
+                initialNumToRender={5}
+                windowSize={3}
                 key={feedKey}
                 keyExtractor={(post) => String(post.postId)}
                 ListEmptyComponent={<EmptyText testID="v2-community-list-empty">{t('community.empty')}</EmptyText>}

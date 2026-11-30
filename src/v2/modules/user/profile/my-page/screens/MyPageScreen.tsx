@@ -357,7 +357,7 @@ export default function MyPageScreen({
               <PlacesRow testID="v2-my-page-verified-row">
                 {verifiedPlaceListState.entries.map((entry) => (
                   entry.place ? (
-                    <VerifiedPlaceCard
+                    <VerifiedPlaceCard placeId={entry.placeId}
                       width={cardWidth}
                       address={entry.place.address}
                       favorited={bookmarkedPlaceIds.has(entry.placeId)}
