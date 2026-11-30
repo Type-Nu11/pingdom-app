@@ -334,7 +334,7 @@ export default function CommunityWriteScreen({
             {placeTags.map((place) => (
               // The place search result carries a category but no thumbnail or
               // region, so the shared card shows only what was returned.
-              <CommunityPlaceCard
+              <CommunityPlaceCard placeId={place.id}
                 category={place.category}
                 key={place.id}
                 name={place.name}

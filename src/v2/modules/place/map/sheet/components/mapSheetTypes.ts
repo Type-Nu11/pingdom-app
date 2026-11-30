@@ -27,6 +27,7 @@ export type MapPreviewFallbackContent = {
   operatingSummary?: PlaceOperatingSummaryText;
   roadAddress?: string;
   summary?: string;
+  summaryField?: 'TOURIST_SUMMARY' | 'DESCRIPTION';
   reviewCount?: number;
   reservation?: ReservationCtaState;
   reviewState?: 'empty' | 'error' | 'loading' | 'ready';

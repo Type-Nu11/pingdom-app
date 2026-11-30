@@ -26,7 +26,7 @@ import LikeButton from '../components/LikeButton';
 import PostAuthor from '../components/PostAuthor';
 import PostPhotoGallery from '../components/PostPhotoGallery';
 import CommunityTranslationActions from '../components/CommunityTranslationActions';
-import { useCommunityTranslation } from '../hooks/useCommunityTranslation';
+import { usePostTranslation } from '../hooks/useCommunityTranslation';
 import { useCreateComment, useInfiniteComments, usePost, useDeletePost, type CommunityPostDetail } from '../hooks/useCommunity';
 import { replyParentId } from '../model/commentThread';
 import { useCommunityPlaceEntry } from '../hooks/useCommunityPlaceEntry';
@@ -119,7 +119,7 @@ function Places({
               onPress={onOpenPlace ? attempt : undefined}
               testID={`v2-community-place-${placeId}`}
             >
-              <CommunityPlaceCard
+              <CommunityPlaceCard placeId={placeId}
                 category={place.category}
                 imageUrl={place.imageUrl}
                 name={place.placeName ?? ''}
@@ -169,7 +169,7 @@ export default function CommunityDetailScreen({ onBack, onEditPost, onOpenPlace,
   const { t } = useTranslation();
   const theme = useTheme();
   const postQuery = usePost(postId);
-  const translation = useCommunityTranslation(`post-detail-${postId}`, [postQuery.data?.title ?? '', postQuery.data?.content ?? '']);
+  const translation = usePostTranslation(postId, postQuery.data?.title ?? '', postQuery.data?.content ?? '', postQuery.data?.updatedAt);
   const deletion = useDeletePost(postId);
   const deleteAction = useContentDeletion(() => deletion.mutateAsync(), onBack, postId);
   const commentsQuery = useInfiniteComments(postId, {}, { enabled: postQuery.isSuccess });

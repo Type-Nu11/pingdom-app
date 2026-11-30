@@ -97,7 +97,7 @@ export default function MapDiscoverySearch({
               onPress={() => onSelectPlace(place)}
             >
               <ResultText>
-                <TranslatedPlaceName name={place.name}>{(name, actions) => <ResultName {...actions}>{name}</ResultName>}</TranslatedPlaceName>
+                <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <ResultName {...actions}>{name}</ResultName>}</TranslatedPlaceName>
                 <ResultAddress numberOfLines={1}>{place.address}</ResultAddress>
               </ResultText>
               {place.distanceMeters !== null ? (

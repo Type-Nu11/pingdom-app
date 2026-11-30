@@ -15,12 +15,13 @@ import CategoryTag from './CategoryTag';
 import CommunityImage from './CommunityImage';
 import PhotoCountBadge from './PhotoCountBadge';
 import CommunityTranslationActions from './CommunityTranslationActions';
-import { useCommunityTranslation } from '../hooks/useCommunityTranslation';
+import { usePostTranslation } from '../hooks/useCommunityTranslation';
 
 /** Window-space bottom edge of the overflow icon, used to anchor its menu. */
 export type OverflowAnchor = { bottom: number };
 
 export type PostCardProps = {
+  translateContent?: boolean;
   /** Category the list was fetched for; used when the item carries none. */
   categoryName?: string;
   ownerActions?: React.ReactNode;
@@ -38,11 +39,11 @@ const isCount = (value: number | null | undefined): value is number => (
 // Figma `FeedItem/Post` (8082:37094). Every block below the title is driven by
 // the list response: a field the server omits is left out, never zero-filled.
 // A post has exactly one category, so the tag row shows a single tag.
-export default function PostCard({ categoryName, ownerActions, showDivider = true, now, onOpenOverflow, onPress, post }: PostCardProps) {
+export default function PostCard({ translateContent = true, categoryName, ownerActions, showDivider = true, now, onOpenOverflow, onPress, post }: PostCardProps) {
   const { i18n, t } = useTranslation();
   const theme = useTheme();
   const overflowRef = useRef<View>(null);
-  const translation = useCommunityTranslation(`post-summary-${post.postId}`, [post.title ?? '', post.contentPreview ?? '']);
+  const translation = usePostTranslation(translateContent ? post.postId : undefined, post.title ?? '', post.contentPreview ?? '');
 
   const openOverflow = (event: GestureResponderEvent) => {
     event.stopPropagation();

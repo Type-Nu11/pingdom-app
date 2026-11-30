@@ -96,7 +96,7 @@ function PostEditor({ post: initialPost, options, onBack, onDirtyChange, mediaPi
         <PlaceSection>
           <SectionTitle>{t('editContent.places')}</SectionTitle>
           <TranslationAttributionNotice />
-          {places.map((place, index) => <CommunityPlaceCard key={`${place.placeId}-${index}`} name={place.placeName ?? ''}
+          {places.map((place, index) => <CommunityPlaceCard placeId={place.placeId} key={`${place.placeId}-${index}`} name={place.placeName ?? ''}
             category={place.category} region={place.region} imageUrl={place.imageUrl} muted={place.deleted}
             trailing={<RemovePlace accessibilityRole="button" accessibilityLabel={t('editContent.removePlace')}
               disabled={busy} onPress={() => setPlaces(current => current.filter((_, currentIndex) => currentIndex !== index))}><CloseIcon /></RemovePlace>} />)}

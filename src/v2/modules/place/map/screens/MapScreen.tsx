@@ -725,6 +725,7 @@ export default function MapScreen({
           reasons: review.reasons,
           text: review.text,
         })),
+        summaryField: selectedPlacePresentation.touristSummary != null ? 'TOURIST_SUMMARY' : 'DESCRIPTION',
         summary: selectedPlacePresentation.touristSummary
           ?? selectedPlacePresentation.description
           ?? undefined,

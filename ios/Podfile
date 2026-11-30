@@ -36,8 +36,6 @@ target 'PingDom' do
   use_expo_modules!
   pod 'KakaoMapsSDK'
   pod 'NMapsMap', '3.24.0'
-  pod 'GoogleMLKit/LanguageID', '8.0.0'
-  pod 'GoogleMLKit/Translate', '8.0.0'
   pod 'GoogleUtilities', :modular_headers => true
   pod 'PingdomWakeWordEngine', :path => '../native/wake-word'
 

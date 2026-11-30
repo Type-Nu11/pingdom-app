@@ -1,81 +1,64 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQueries, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import type { AccessibilityActionEvent } from 'react-native';
 import { contentTranslationResources } from './copy';
 import { normalizeSupportedLanguage } from '../i18n/language';
-import { nativeTranslation } from './service';
+import { createTranslationBatcher, type TranslationItem } from './service';
 
-type Phase = 'original' | 'checking' | 'downloading' | 'translated' | 'needsDownload' | 'sameLanguage' | 'failed' | 'unavailable';
-type State = { key: string; phase: Phase; translatedTexts?: string[] };
+const batchers = new WeakMap<QueryClient, ReturnType<typeof createTranslationBatcher>>();
 
-export function useContentTranslation(id: string, originals: readonly string[], options: { sourceLanguage?: string } = {}) {
+export function useContentTranslation(items: readonly TranslationItem[], originals: readonly string[], revision?: string | null) {
   const { i18n } = useTranslation();
-  const language = normalizeSupportedLanguage(i18n.resolvedLanguage ?? i18n.language) ?? 'en';
-  const copy = contentTranslationResources[language];
-  const target = language.startsWith('zh-') ? 'zh' : language === 'pt-BR' ? 'pt' : language;
-  const key = JSON.stringify([id, target, originals, options.sourceLanguage]);
-  const texts = useMemo(() => [...originals], [key]);
-  const sourceLanguage = options.sourceLanguage;
-  const latestKey = useRef(key);
-  latestKey.current = key;
-  const generation = useRef(0);
-  const lock = useRef<{ key: string; token: number } | null>(null);
-  const [stored, setStored] = useState<State>({ key, phase: 'original' });
+  const language = normalizeSupportedLanguage(i18n.resolvedLanguage ?? i18n.language);
+  const copy = contentTranslationResources[language ?? 'en'];
+  const client = useQueryClient();
+  const key = JSON.stringify([language, items, originals, revision]);
+  const [originalKey, setOriginalKey] = useState<string | null>(null);
   const [dialogKey, setDialogKey] = useState<string | null>(null);
-  const state = stored.key === key ? stored : { key, phase: 'original' as const };
-  useEffect(() => () => { ++generation.current; }, [key]);
-
-  const run = useCallback(async (download: boolean) => {
-    if (lock.current?.key === key) return;
-    const token = ++generation.current;
-    const valid = () => latestKey.current === key && generation.current === token;
-    lock.current = { key, token };
-    setStored({ key, phase: 'checking' });
-    try {
-      if (!nativeTranslation.contentAvailable()) { setStored({ key, phase: 'unavailable' }); return; }
-      const plan = await nativeTranslation.prepare(texts.filter(text => text.trim()).join('\n\n'), target, sourceLanguage);
-      if (!valid()) return;
-      if (!plan.shouldTranslate) { setStored({ key, phase: 'sameLanguage' }); return; }
-      if (plan.missingModels.length) {
-        if (!download) { setStored({ key, phase: 'needsDownload' }); return; }
-        setStored({ key, phase: 'downloading' });
-        await nativeTranslation.downloadModels(plan.missingModels);
-        if (!valid()) return;
-        setStored({ key, phase: 'checking' });
+  const enabled = items.map((item, i) => Boolean(language && language !== 'pt-BR' &&
+    Number.isSafeInteger(item.contentId) && item.contentId > 0 && originals[i]?.trim()));
+  const results = useQueries({ queries: items.map((item, i) => ({
+    queryKey: ['contentTranslation', language, item.contentType, item.contentId, item.field, originals[i], revision ?? null],
+    enabled: enabled[i],
+    staleTime: 300_000,
+    retry: false,
+    queryFn: ({ signal }: { signal: AbortSignal }) => {
+      let batch = batchers.get(client);
+      if (!batch) {
+        batch = createTranslationBatcher();
+        batchers.set(client, batch);
       }
-      const translatedTexts = await Promise.all(texts.map(text => nativeTranslation.translate(text, plan.sourceLanguage, target)));
-      if (valid()) { setStored({ key, phase: 'translated', translatedTexts }); setDialogKey(null); }
-    } catch {
-      if (valid()) setStored({ key, phase: 'failed' });
-    } finally {
-      if (lock.current?.token === token) lock.current = null;
-    }
-  }, [key, sourceLanguage, target, texts]);
-  useEffect(() => {
-    if (texts.some(text => text.trim())) void run(false);
-  }, [run, texts]);
-  useEffect(() => nativeTranslation.subscribeModels(() => {
-    if (latestKey.current === key && (!stored.translatedTexts || stored.key !== key)) void run(false);
-  }), [key, run, stored.key, stored.translatedTexts]);
+      return batch(language!, item, signal);
+    },
+  })) });
+  const translated = results.some((r, i) => r.data?.text && r.data.text !== originals[i]);
+  const show = translated && originalKey !== key;
+  const busy = results.some(r => r.isFetching);
+  const hasText = enabled.some(Boolean);
+  function displayPhase() {
+    if (translated) return show ? 'translated' : 'original';
+    if (busy) return 'checking';
+    if (results.some(r => r.isError || r.isPaused || r.data?.status === 'NOT_FOUND')) return 'failed';
+    return 'sameLanguage';
+  }
   return {
-    phase: state.phase,
-    busy: state.phase === 'checking' || state.phase === 'downloading',
-    hasText: originals.some(text => text.trim()),
+    phase: displayPhase(), busy, hasText,
+    machineTranslated: show && results.some(r => r.data?.status === 'TRANSLATED'),
     open: dialogKey === key,
     onClose: () => setDialogKey(null),
-    textActions: {
-      onLongPress: () => setDialogKey(key),
-      accessibilityHint: copy.hint,
+    texts: originals.map((text, i) => show ? results[i]?.data?.text || text : text),
+    textActions: hasText ? {
+      onLongPress: () => setDialogKey(key), accessibilityHint: copy.hint,
       accessibilityActions: [{ name: 'longpress' as const, label: copy.title }],
       onAccessibilityAction: (event: AccessibilityActionEvent) => {
         if (event.nativeEvent.actionName === 'longpress') setDialogKey(key);
       },
-    },
-    texts: state.phase === 'translated' && state.translatedTexts ? state.translatedTexts : originals,
+    } : {},
     onPress: () => {
-      if (state.phase === 'translated') { setStored({ ...state, phase: 'original' }); setDialogKey(null); }
-      else if (state.translatedTexts) { setStored({ ...state, phase: 'translated' }); setDialogKey(null); }
-      else void run(state.phase === 'needsDownload');
+      if (translated) setOriginalKey(show ? key : null);
+      else results.forEach(r => { if (r.isError || r.data?.status === 'NOT_FOUND') void r.refetch(); });
+      setDialogKey(null);
     },
   };
 }

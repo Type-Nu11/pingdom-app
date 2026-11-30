@@ -63,7 +63,7 @@ export default function RouteEndpointEditor(props: Props) {
   }
   const savedPlaces = saved.places.filter(hasRouteDestinationCoordinates);
   const savedCard = (p: typeof savedPlaces[number], fill = false) => (
-    <TranslatedPlaceName key={p.id} name={p.name}>{(name, actions) => (
+    <TranslatedPlaceName key={p.id} placeId={p.id} name={p.name}>{(name, actions) => (
       <Pressable {...actions} accessibilityRole="button" accessibilityLabel={name}
         testID={`route-saved-place-${p.id}`}
         onPress={() => select({ placeId: p.id, name: p.name, address: p.address, latitude: p.latitude, longitude: p.longitude, category: toMarkerCategory(p.category) })}
@@ -118,7 +118,7 @@ export default function RouteEndpointEditor(props: Props) {
             : search.isError ? <View>{button(t('routes.editor.retry'), () => { void search.refetch(); })}<Text style={{ color: muted }}>{t('routes.editor.searchFailed')}</Text></View>
               : !results.length ? <Text style={{ color: muted }}>{t('routes.editor.emptySearch')}</Text>
                 : results.map(p => (
-                  <TranslatedPlaceName key={p.id} name={p.name}>{(name, actions) => (
+                  <TranslatedPlaceName key={p.id} placeId={p.id} name={p.name}>{(name, actions) => (
                     <Pressable {...actions} accessibilityRole="button"
                       onPress={() => select({ placeId: p.id, name: p.name, address: p.address, latitude: p.coordinate.lat, longitude: p.coordinate.lng, category: toMarkerCategory(p.category) })}
                       style={{ minHeight: 60, paddingVertical: 12, borderBottomWidth: 1, borderColor: theme.colors.border }}>
