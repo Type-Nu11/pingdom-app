@@ -68,13 +68,13 @@ function UiMapSheetSurface({ children, expandedTranslateY = 0, mediumTranslateY,
           rounded surface. Content below retains its stable width during drag. */}
       <Styles.SheetChromeShadow testID={`${testID}-chrome`} style={[{ height, width: '100%', bottom: undefined,
         ...topCorners, opacity: opaque && !expandsToFullScreen ? 0 : 1, boxShadow: liquidGlass.sheet.shadow }, movingCorners, restorePosition]}>
-        <Styles.SheetChrome $borderColor={liquidGlass.sheet.rim} style={[topCorners, movingCorners]}>
+        <Styles.SheetChrome style={[topCorners, movingCorners]}>
           <SheetMotionView pointerEvents="none" testID={`${testID}-background-glass`}
             style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }, glassOpacity]}>
             <Styles.SheetGlass cornerRadius={topRadius} glassEffectStyle="regular" highlightHeight={40}
               material={Platform.OS === 'ios' ? 'frosted' : 'liquid'} backdropBlurEnabled={Platform.OS !== 'ios'}
-              highlightOpacity={liquidGlass.sheet.highlightOpacity} rimColor={liquidGlass.sheet.rim}
-              tintColor={liquidGlass.sheet.tint} topRimOnly />
+              highlightOpacity={liquidGlass.sheet.highlightOpacity}
+              tintColor={liquidGlass.sheet.tint} showRim={false} bottomShade={false} />
           </SheetMotionView>
           <Styles.SheetExpandedFill pointerEvents="none" style={fillOpacity} testID="sheet-expanded-fill" />
         </Styles.SheetChrome>
@@ -147,13 +147,13 @@ function LegacyMapSheetSurface({ children, sheetChromeBottom, expandedTranslateY
   return <>
     <Styles.SheetChromeShadow pointerEvents="none" testID={`${testID}-chrome`}
       style={[geometry, { opacity: opaque ? 0 : 1, boxShadow: liquidGlass.sheet.shadow }]}>
-      <Styles.SheetChrome $borderColor={liquidGlass.sheet.rim} style={chromeCorners}>
+      <Styles.SheetChrome style={chromeCorners}>
         <SheetMotionView pointerEvents="none" testID={`${testID}-background-glass`}
           style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }, glassOpacity]}>
         <Styles.SheetGlass cornerRadius={liquidGlass.sheet.topRadius} glassEffectStyle="regular"
           material={Platform.OS === 'ios' ? 'frosted' : 'liquid'} backdropBlurEnabled={Platform.OS !== 'ios'}
           highlightHeight={40} highlightOpacity={liquidGlass.sheet.highlightOpacity}
-          rimColor={liquidGlass.sheet.rim} tintColor={liquidGlass.sheet.tint} topRimOnly />
+          tintColor={liquidGlass.sheet.tint} showRim={false} bottomShade={false} />
         </SheetMotionView>
         <Styles.SheetExpandedFill pointerEvents="none" style={fillOpacity} testID="sheet-expanded-fill" />
       </Styles.SheetChrome>

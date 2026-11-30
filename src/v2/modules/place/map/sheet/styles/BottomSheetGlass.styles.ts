@@ -24,10 +24,8 @@ export const SheetChromeShadow = styled(SheetMotionView)`
   background-color: ${({ theme }) => Platform.OS === 'ios' ? theme.colors.backgroundAssistive : theme.liquidGlass.shadowFill};
 `;
 
-export const SheetChrome = styled(SheetMotionView)<{ $borderColor: string }>`
+export const SheetChrome = styled(SheetMotionView)`
   flex: 1;
-  border-width: 1px;
-  border-color: ${({ $borderColor }) => $borderColor};
   border-radius: ${({ theme }) => theme.liquidGlass.sheet.topRadius}px;
   border-bottom-right-radius: ${({ theme }) => theme.liquidGlass.sheet.bottomRadius}px;
   border-bottom-left-radius: ${({ theme }) => theme.liquidGlass.sheet.bottomRadius}px;

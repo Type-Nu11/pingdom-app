@@ -19,15 +19,6 @@ export const Rim = styled.View<{ $color: string }>`
   border-color: ${({ $color }) => $color};
 `;
 
-export const TopRim = styled.View<{ $color: string }>`
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background-color: ${({ $color }) => $color};
-`;
-
 export const BottomShade = styled.View`
   position: absolute;
   right: 1px;

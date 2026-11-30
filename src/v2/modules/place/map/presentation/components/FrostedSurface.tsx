@@ -12,7 +12,7 @@ type FrostedSurfaceProps = React.ComponentProps<typeof GlassSurface> & {
   highlightHeight?: number;
   highlightOpacity?: number;
   rimColor?: string;
-  topRimOnly?: boolean;
+  showRim?: boolean;
 };
 
 const FrostedSurface = ({
@@ -23,7 +23,7 @@ const FrostedSurface = ({
   highlightHeight,
   highlightOpacity = 0.12,
   rimColor,
-  topRimOnly = false,
+  showRim = true,
   ...glassProps
 }: FrostedSurfaceProps) => {
   const theme = useTheme();
@@ -43,11 +43,9 @@ const FrostedSurface = ({
         </Defs>
         <Rect fill={`url(#${gradientId})`} height="100%" rx={cornerRadius} width="100%" />
       </S.HighlightGradient>
-      {topRimOnly ? (
-        <S.TopRim $color={resolvedRimColor} pointerEvents="none" style={{ borderTopLeftRadius: cornerRadius, borderTopRightRadius: cornerRadius }} />
-      ) : (
+      {showRim ? (
         <S.Rim $color={resolvedRimColor} pointerEvents="none" style={{ borderRadius: cornerRadius }} />
-      )}
+      ) : null}
       {bottomShade ? (
         <S.BottomShade pointerEvents="none" style={{ borderBottomLeftRadius: cornerRadius, borderBottomRightRadius: cornerRadius }} />
       ) : null}
