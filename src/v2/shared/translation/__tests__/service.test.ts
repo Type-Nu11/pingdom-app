@@ -1,4 +1,4 @@
-import { apiClient } from '../../api/apiClient';n
+import { apiClient } from '../../api/apiClient';
 import { createTranslationBatcher } from '../service';
 import { mockTranslationApi } from '../../../app/testing/mockTranslationApi';
 
