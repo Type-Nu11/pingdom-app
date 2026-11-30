@@ -6,6 +6,7 @@ import { ScrollView, Animated, type GestureResponderHandlers } from 'react-nativ
 import { useReservations } from '../..';
 import { registerReservationResources } from '../../i18n/reservationResources';
 import { createTestI18n, createTestWrapper } from '../../../../../app/testing/testProviders';
+import { theme } from '../../../../../shared/theme';
 import ReservationBottomSheet from '../ReservationBottomSheet';
 
 jest.mock('../..', () => ({ useReservations: jest.fn() }));
