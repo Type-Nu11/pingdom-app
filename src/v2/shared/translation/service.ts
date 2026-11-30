@@ -1,4 +1,4 @@
-import { apiClient } from '../api/apiClient';
+import { apiClient, hasApiAccessToken } from '../api/apiClient';
 
 export type PlaceField = 'NAME' | 'ADDRESS' | 'DESCRIPTION' | 'TOURIST_SUMMARY';
 export type TranslationItem = { contentId: number } & (
@@ -23,6 +23,8 @@ type Pending = {
 
 async function send(targetLanguage: string, batch: Pending[]) {
   try {
+    // The endpoint requires a JWT; guest screens and expired sessions keep their originals.
+    if (!await hasApiAccessToken()) throw new Error('Translation requires a session');
     const items = batch.map(entry => entry.item);
     const response = await apiClient.post<BatchResponse, BatchRequest>(
       '/translations', { targetLanguage, items }, { timeout: 20_000 },

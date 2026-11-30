@@ -50,6 +50,10 @@ export function configureApiAccessTokenProvider(provider: ApiAccessTokenProvider
   };
 }
 
+export async function hasApiAccessToken(): Promise<boolean> {
+  return Boolean((await accessTokenProvider())?.trim());
+}
+
 function assertNotCanceled(signal?: AbortSignal) {
   if (signal?.aborted) throw new axios.CanceledError();
 }

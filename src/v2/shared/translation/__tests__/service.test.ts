@@ -1,3 +1,4 @@
+import { apiClient } from '../../api/apiClient';n
 import { createTranslationBatcher } from '../service';
 import { mockTranslationApi } from '../../../app/testing/mockTranslationApi';
 
@@ -28,4 +29,11 @@ test('official localized names are displayable and original or inaccessible fiel
   expect(results).toEqual([
     { status: 'LOCALIZED', text: 'Seoul' }, { status: 'ORIGINAL', text: null }, { status: 'NOT_FOUND', text: null },
   ]);
+});
+
+test('guest batches do not send a network request', async () => {
+  const post = jest.spyOn(apiClient, 'post');
+  const translate = createTranslationBatcher();
+  await expect(translate('en', { contentType: 'PLACE', contentId: 1, field: 'NAME' }, new AbortController().signal)).rejects.toThrow('session');
+  expect(post).not.toHaveBeenCalled();
 });
