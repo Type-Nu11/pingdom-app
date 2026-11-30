@@ -1,14 +1,11 @@
 import { MapSheetScrollToTopProvider } from '../../../../place/map/sheet';
-import React, { type ReactElement, type PropsWithChildren } from 'react';
+import React, { type ReactElement } from 'react';
 import { render, screen, userEvent } from '@testing-library/react-native';
 import { ScrollView, Animated, type GestureResponderHandlers } from 'react-native';
-import { I18nextProvider } from 'react-i18next';
-import { ThemeProvider } from 'styled-components/native';
 
 import { useReservations } from '../..';
 import { registerReservationResources } from '../../i18n/reservationResources';
-import { createTestI18n } from '../../../../../app/testing/testProviders';
-import { theme } from '../../../../../shared/theme';
+import { createTestI18n, createTestWrapper } from '../../../../../app/testing/testProviders';
 import ReservationBottomSheet from '../ReservationBottomSheet';
 
 jest.mock('../..', () => ({ useReservations: jest.fn() }));
@@ -66,13 +63,8 @@ function queryResult(overrides: Record<string, unknown> = {}) {
 async function renderReservations(ui: ReactElement, language: 'ko' | 'en' = 'ko') {
   const i18n = await createTestI18n(language);
   registerReservationResources(i18n);
-  return render(ui, {
-    wrapper: ({ children }: PropsWithChildren) => (
-      <I18nextProvider i18n={i18n}>
-        <ThemeProvider theme={theme}>{children}</ThemeProvider>
-      </I18nextProvider>
-    ),
-  });
+  const { wrapper } = await createTestWrapper({ i18n });
+  return render(ui, { wrapper });
 }
 
 describe('ReservationBottomSheet', () => {
