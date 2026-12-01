@@ -5,8 +5,8 @@ import { useContentDeletion } from '../../../../../shared/components/useContentD
 import { useDeletePlaceReview } from '../../../visit-verification';
 import { ReviewReasonIcon } from '../../../../../shared/components/ReviewReasonIcon';
 import OwnerContentActions from '../../../../../shared/components/OwnerContentActions';
-import TranslationAttribution, { useTranslationAttribution } from '../../../translation/TranslationAttribution';
 import { liquidGlass } from '../../../../../shared/theme/liquidGlass';
+import TranslationAttribution from '../../../translation/TranslationAttribution';
 import PlaceNameTranslation from '../../../translation/PlaceNameTranslation';
 import { usePlaceReviewTranslation } from '../../../../../shared/translation/usePlaceReviewTranslation';
 import ContentTranslationActions from '../../../../../shared/translation/ContentTranslationActions';
@@ -404,7 +404,6 @@ const PreviewContent = ({
 }) => {
   const { i18n, t } = useTranslation();
   const styles = useMapSheetStyles();
-  const translationAttribution = useTranslationAttribution(place.name);
   const sheetColors = useTheme().colors ?? lightColors;
   const { width: windowWidth } = useWindowDimensions();
   const photos = useVisiblePlacePhotos(place.id, fallbackContent?.imageUrls.length
@@ -436,7 +435,6 @@ const PreviewContent = ({
         <View style={styles.previewSummary}>
           <PlaceNameTranslation
             placeId={place.id}
-            onTranslationChange={translationAttribution.onTranslationChange}
             original={place.name}
             maxNameLength={10}
             inlineCategory
@@ -590,7 +588,7 @@ const PreviewContent = ({
           </Pressable>
         ))}
       </ScrollView>
-      <TranslationAttribution visible={translationAttribution.visible} testID="place-preview-translation-attribution" />
+      <TranslationAttribution testID="place-preview-translation-attribution" />
       </View>
     </View>
   );
@@ -844,7 +842,6 @@ const ExpandedPlaceContent = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMapSheetStyles();
-  const translationAttribution = useTranslationAttribution(place.name);
   const photos = useVisiblePlacePhotos(place.id, fallbackContent?.imageUrls.length
     ? fallbackContent.imageUrls
     : [imageUrl]);
@@ -915,7 +912,6 @@ const ExpandedPlaceContent = ({
         </Pressable>
       </View>
 
-    <TranslationAttributionNotice />
     <View {...scrollHandoff.panHandlers} style={styles.sheetContent} testID="map-expanded-place-drag">
     <GlassStyles.ExpandedPlaceScroll
       bounces={false}
@@ -929,7 +925,6 @@ const ExpandedPlaceContent = ({
       <View style={styles.detailHeading} testID="place-detail-drag-heading">
         <PlaceNameTranslation
             placeId={place.id}
-            onTranslationChange={translationAttribution.onTranslationChange}
           original={place.name}
           nameStyle={styles.detailTitle}
           inlineCategory
@@ -1017,7 +1012,7 @@ const ExpandedPlaceContent = ({
         ))}
       </ScrollView>
 
-      <TranslationAttribution visible={translationAttribution.visible} testID="place-detail-translation-attribution" />
+      <TranslationAttribution testID="place-detail-translation-attribution" />
 
       <View style={styles.detailTabs}>
         {(['info', 'reviews'] as const).map((tab) => (
@@ -1433,7 +1428,7 @@ export default function MapBottomSheet({
         testID="map-sheet-content"
       >
       {/* Keep loaded place data available when an offline refresh fails. */}
-      {!isExpandedPlaceDetail && content.type !== 'home' ? <TranslationAttributionNotice /> : null}
+      {content.type !== 'place-preview' && content.type !== 'home' ? <TranslationAttributionNotice /> : null}
       {content.type === 'place-preview' && detailError && !selectedPlace ? <ApiErrorState error={detailError} busy={detailBusy} onRetry={onRetryDetail} onBack={onBackHome} /> : null}
       {content.type === 'place-preview' && !selectedPlace ? (detailError ? null : <LoadingState variant="place" description={t('placeDetail.loading')} />) : content.type === 'place-preview' && selectedPlace ? (
         snapPoint === 'expanded' ? (

@@ -188,8 +188,8 @@ describe('MapBottomSheet recommendations', () => {
     expect(screen.getByRole('button', { name: '추천 장소 1 사진 1 상세 보기' })).toHaveStyle({ width: 242, height: 182 });
     expect(screen.getByRole('button', { name: '추천 장소 1 사진 2 상세 보기' })).toHaveStyle({ width: 242, height: 182 });
     expect(screen.getByTestId('place-preview-content')).toHaveStyle({ rowGap: 14 });
-    expect(within(screen.getByTestId('place-preview-photos-section')).queryByTestId('place-preview-translation-attribution')).toBeNull();
-    expect(within(screen.getByTestId('place-name-translation')).queryByText(/Qwen/)).toBeNull();
+    expect(within(screen.getByTestId('place-preview-photos-section')).getByTestId('place-preview-translation-attribution')).toHaveStyle({ minHeight: 24 });
+    expect(within(screen.getByTestId('place-name-translation')).queryByText('AI 번역')).toBeNull();
     await user.press(screen.getByRole('button', { name: '추천 장소 1 사진 2 상세 보기' }));
     expect(screen.getByTestId('place-photo-viewer')).toBeVisible();
     expect(screen.getByLabelText('추천 장소 1 사진 2장 중 2번째')).toBeVisible();
@@ -2079,13 +2079,13 @@ test('장소 카드 번역 표시는 목록에 한 번만 나오고 원래 장�
     </TranslationAttributionGroup>, { language: 'ja' });
     expect(await screen.findByText('日本語:자동 번역 카드 장소')).toBeVisible();
     expect(await screen.findByText('日本語:두 번째 자동 번역 카드 장소')).toBeVisible();
-    expect(screen.getAllByText(/Qwen/)).toHaveLength(1);
-    expect(within(screen.getByTestId(`recommendation-card-${place.id}`)).queryByText(/Qwen/)).toBeNull();
+    expect(screen.getAllByText('AI翻訳')).toHaveLength(1);
+    expect(within(screen.getByTestId(`recommendation-card-${place.id}`)).queryByText('AI翻訳')).toBeNull();
     await view.user.longPress(screen.getByText('日本語:자동 번역 카드 장소'));
     expect(onOpen).not.toHaveBeenCalled();
     await view.user.press(screen.getByRole('button', { name: '原文を表示' }));
     expect(screen.getByText('자동 번역 카드 장소')).toBeVisible();
-    expect(screen.getAllByText(/Qwen/)).toHaveLength(1);
+    expect(screen.getAllByText('AI翻訳')).toHaveLength(1);
     await view.user.press(screen.getByTestId(`recommendation-card-${place.id}`));
     expect(onOpen).toHaveBeenCalledWith(place.id);
     expect(place.name).toBe('자동 번역 카드 장소');
@@ -2100,6 +2100,8 @@ test('장소 리뷰 ID로 영어 본문을 표시하고 작성자 이름은 유�
     reviewCount: 1, reviews: [{ author: '원문 리뷰 작성자', createdAt: '2026-10-22', text: '도움이 됐어요', reasons: [], reviewId: 9911 }],
   }), { language: 'en' });
   expect(await screen.findByText('Helpful review')).toBeVisible();
+  expect(await within(screen.getByTestId('place-detail-translation-attribution')).findByText('AI translation')).toBeVisible();
+  expect(screen.queryByTestId('translation-attribution-notice')).toBeNull();
   expect(screen.getByText('원문 리뷰 작성자')).toBeVisible();
   } finally { request.mockRestore(); }
 });
