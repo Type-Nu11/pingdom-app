@@ -26,12 +26,11 @@ const props = {
 };
 
 describe('MapTopOverlay', () => {
-  test.each(['LIGHT', 'DARK'] as const)('iOS %s: category controls retain their theme surface instead of adaptive gray glass', async appearancePreference => {
+  test.each(['LIGHT', 'DARK'] as const)('iOS %s: 카테고리 버튼이 유리 배경을 가리지 않는다', async appearancePreference => {
     jest.replaceProperty(Platform, 'OS', 'ios');
-    const colors = appearancePreference === 'LIGHT' ? lightColors : darkColors;
     await renderWithProviders(<MapTopOverlay {...props} activeCategory="food" />, { appearancePreference });
-    expect(screen.getByRole('button', { name: '음악' })).toHaveStyle({ backgroundColor: colors.surfaceElevated });
-    expect(screen.getByRole('button', { name: '음식점' })).toHaveStyle({ backgroundColor: colors.selectedSurface });
+    expect(screen.getByRole('button', { name: '음악' })).toHaveStyle({ backgroundColor: 'transparent' });
+    expect(screen.getByRole('button', { name: '음식점' })).toHaveStyle({ backgroundColor: 'transparent' });
   });
   test.each(['LIGHT', 'DARK', 'SYSTEM'] as const)('%s에서 선택 상태와 테마 대비를 유지한다', async (appearancePreference) => {
     const colors = appearancePreference === 'LIGHT' ? lightColors : darkColors;

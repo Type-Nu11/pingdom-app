@@ -196,9 +196,8 @@ const createStyles = (
   expandedContent: { paddingBottom: 116 },
   expandedFeaturedRow: {
     gap: 16,
-    paddingBottom: 18,
+    paddingVertical: 28,
     paddingHorizontal: 16,
-    paddingTop: 4,
   },
   expandedScroll: { flex: 1 },
   expandedTitle: {
