@@ -298,21 +298,18 @@ export default function MapTopOverlay({
                     onPress={() => onCategoryChange(id)}
                     style={({ pressed }) => ({
                       boxShadow: liquidGlass.category.shadow,
-                      backgroundColor: Platform.OS === 'ios' ? isActive ? colors.selectedSurface : colors.surfaceElevated : 'transparent',
                       ...(pressed ? { opacity: 0.72, transform: [{ scale: 0.98 }] } : {}),
                     })}
                   >
                     <S.CategoryChipClip>
                       <S.CategoryChipGlass
-                        material="frosted"
-                        backdropBlurEnabled={Platform.OS !== 'ios'}
+                        material={Platform.OS === 'android' ? 'frosted' : 'liquid'}
                         androidTintColor={isActive ? liquidGlass.category.androidActiveTint : liquidGlass.category.androidTint}
                         blurTint={Platform.OS === 'android' ? 'default' : undefined}
                         glassEffectStyle="clear"
                         intensity={32}
                         pointerEvents="none"
-                        tintColor={Platform.OS === 'ios' ? isActive ? colors.selectedSurface : colors.surfaceElevated
-                          : isActive ? liquidGlass.category.activeTint : liquidGlass.category.tint}
+                        tintColor={isActive ? liquidGlass.category.activeTint : liquidGlass.category.tint}
                       />
                       <S.CategoryChipContent>
                         {Icon && iconSize ? (

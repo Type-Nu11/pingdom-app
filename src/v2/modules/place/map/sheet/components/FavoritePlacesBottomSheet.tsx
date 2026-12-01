@@ -99,6 +99,11 @@ const formatDistance = (place: DecisionPlace, language: string) => {
   return formatLocalizedDistance(place.distanceMeters, language);
 };
 
+const handleHeight = 19;
+const titleHeight = 26;
+const categoryChipHeight = 34;
+const categoryRowHeight = 16 + categoryChipHeight + 10;
+
 const useFavoriteStyles = () => {
   const theme = useTheme();
   return useMemo(() => createStyles(theme), [theme]);
@@ -228,7 +233,7 @@ export default function FavoritePlacesBottomSheet({
   useMapSheetScrollToTop(() => scrollRef.current?.scrollTo({ animated: true, y: 0 }));
   const footerSpace = getMapSheetNavigationBottom(insets.bottom) + 64 + 16;
   // Content runs behind the glass footer; bottom padding keeps the last row reachable.
-  const availableListHeight = Math.max(0, height - (19 + 44 + 34));
+  const availableListHeight = Math.max(0, height - handleHeight - titleHeight - categoryRowHeight);
   const listHeight = sheetChromeBottom.interpolate({
     inputRange: [0, Math.max(1, availableListHeight)],
     outputRange: [availableListHeight, 0],
@@ -378,20 +383,20 @@ export default function FavoritePlacesBottomSheet({
 const createStyles = ({ colors, liquidGlass: glass }: AppTheme): Record<string, object> => ({
   categoryChip: {
     alignItems: 'center', backgroundColor: glass.category.tint, borderColor: glass.sheet.rim,
-    boxShadow: glass.category.shadow, borderRadius: 17, borderWidth: 1, flexDirection: 'row', gap: 6, height: 34, justifyContent: 'center', paddingHorizontal: 11,
+    boxShadow: glass.category.shadow, borderRadius: 17, borderWidth: 1, flexDirection: 'row', gap: 6, height: categoryChipHeight, justifyContent: 'center', paddingHorizontal: 11,
   },
   categoryChipActive: { backgroundColor: glass.category.activeTint, borderColor: glass.category.activeBorder },
-  categoryContent: { gap: 8, paddingHorizontal: 16 },
+  categoryContent: { gap: 8, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 10 },
   categoryLabel: { color: colors.textAlternative, fontSize: 14, fontWeight: '500', lineHeight: 18.2, includeFontPadding: false },
   categoryLabelActive: { color: glass.category.activeForeground },
-  categoryScroll: { flexGrow: 0, height: 34, overflow: 'visible' },
+  categoryScroll: { flexGrow: 0, height: categoryRowHeight, overflow: 'visible' },
   content: { flex: 1 },
   emptyBody: { color: colors.textMuted, fontSize: 13, marginTop: 5 },
   emptyState: { alignItems: 'center', paddingTop: 12 },
   emptyTitle: { color: colors.textStrong, fontSize: 17, fontWeight: '800', marginTop: 12 },
   handle: { backgroundColor: colors.secondaryNormal, borderRadius: 7, height: 5, width: 56 },
-  handleArea: { alignItems: 'center', height: 19, justifyContent: 'flex-start' },
-  handleButton: { alignItems: 'center', height: 19, paddingTop: 6, width: 96 },
+  handleArea: { alignItems: 'center', height: handleHeight, justifyContent: 'flex-start' },
+  handleButton: { alignItems: 'center', height: handleHeight, paddingTop: 6, width: 96 },
   imagePlaceholder: { alignItems: 'center', backgroundColor: colors.surfaceMuted, justifyContent: 'center' },
   imageRow: { borderRadius: 12, flexDirection: 'row', gap: 2, height: 114, overflow: 'hidden' },
   list: { flex: 1 },
@@ -412,5 +417,5 @@ const createStyles = ({ colors, liquidGlass: glass }: AppTheme): Record<string, 
   pressed: { opacity: 0.72 },
   retryLabel: { color: colors.onPrimary, fontSize: 13, fontWeight: '800' },
   title: { color: colors.textStrong, fontSize: 20, fontWeight: '700', lineHeight: 26, includeFontPadding: false },
-  titleRow: { height: 44, alignItems: 'center', flexDirection: 'row', paddingHorizontal: 16 },
+  titleRow: { height: titleHeight, alignItems: 'center', flexDirection: 'row', paddingHorizontal: 16 },
 });
