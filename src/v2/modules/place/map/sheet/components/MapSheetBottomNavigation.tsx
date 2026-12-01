@@ -196,16 +196,15 @@ const MapSheetBottomNavigation = memo(function MapSheetBottomNavigation({
           blurTarget={blurTarget}
           bottomShade={false}
           cornerRadius={32}
-          glassEffectStyle="clear"
-          material={Platform.OS === 'ios' ? 'frosted' : 'balanced'}
-          backdropBlurEnabled={Platform.OS !== 'ios'}
-          intensity={36}
+          glassEffectStyle={Platform.OS === 'ios' ? 'regular' : 'clear'}
+          material={Platform.OS === 'ios' ? 'liquid' : 'balanced'}
+          intensity={Platform.OS === 'ios' ? 80 : 44}
           highlightOpacity={liquidGlass.navigation.highlightOpacity * 0.65}
           rimColor={liquidGlass.navigation.rim}
           pointerEvents="none"
           style={styles.navigationGlass}
           testID="map-navigation-glass"
-          tintColor={Platform.OS === 'ios' ? colors.glassFill : liquidGlass.navigation.softTint}
+          tintColor={Platform.OS === 'ios' ? liquidGlass.navigation.tint : liquidGlass.navigation.softTint}
         />
           {isDragging && barWidth > 8 ? (
             <Animated.View pointerEvents="none" testID="map-navigation-drag-indicator" style={{
@@ -279,16 +278,15 @@ const MapSheetBottomNavigation = memo(function MapSheetBottomNavigation({
             blurTarget={blurTarget}
             bottomShade={false}
             cornerRadius={32}
-            glassEffectStyle="clear"
-            material={Platform.OS === 'ios' ? 'frosted' : 'balanced'}
-            backdropBlurEnabled={Platform.OS !== 'ios'}
-            intensity={36}
+            glassEffectStyle={Platform.OS === 'ios' ? 'regular' : 'clear'}
+            material={Platform.OS === 'ios' ? 'liquid' : 'balanced'}
+            intensity={Platform.OS === 'ios' ? 80 : 44}
             highlightOpacity={liquidGlass.navigation.highlightOpacity * 0.65}
             pointerEvents="none"
             rimColor={liquidGlass.navigation.rim}
             style={styles.sendButtonGlass}
             testID="map-navigation-recommendations-surface"
-            tintColor={Platform.OS === 'ios' ? colors.glassFill : liquidGlass.navigation.softTint}
+            tintColor={Platform.OS === 'ios' ? liquidGlass.navigation.tint : liquidGlass.navigation.softTint}
           >
             {selectedTab === 'recommendations' ? (
               <>
