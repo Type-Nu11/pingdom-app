@@ -5,9 +5,11 @@ import { useContentDeletion } from '../../../../../shared/components/useContentD
 import { useDeletePlaceReview } from '../../../visit-verification';
 import { ReviewReasonIcon } from '../../../../../shared/components/ReviewReasonIcon';
 import OwnerContentActions from '../../../../../shared/components/OwnerContentActions';
-import TranslationAttribution, { useTranslationAttribution } from '../../../translation/TranslationAttribution';
 import { liquidGlass } from '../../../../../shared/theme/liquidGlass';
+import TranslationAttribution from '../../../translation/TranslationAttribution';
 import PlaceNameTranslation from '../../../translation/PlaceNameTranslation';
+import { usePlaceReviewTranslation } from '../../../../../shared/translation/usePlaceReviewTranslation';
+import ContentTranslationActions from '../../../../../shared/translation/ContentTranslationActions';
 import TranslatedPlaceName from '../../../../../shared/translation/TranslatedPlaceName';
 import Skeleton, { SkeletonGroup, SkeletonBlock } from '../../../../../shared/components/Skeleton';
 import DetailBackAsset from '../../../../../../assets/v2/icons/place/detail-back.svg';
@@ -402,7 +404,6 @@ const PreviewContent = ({
 }) => {
   const { i18n, t } = useTranslation();
   const styles = useMapSheetStyles();
-  const translationAttribution = useTranslationAttribution(place.name);
   const sheetColors = useTheme().colors ?? lightColors;
   const { width: windowWidth } = useWindowDimensions();
   const photos = useVisiblePlacePhotos(place.id, fallbackContent?.imageUrls.length
@@ -434,7 +435,6 @@ const PreviewContent = ({
         <View style={styles.previewSummary}>
           <PlaceNameTranslation
             placeId={place.id}
-            onTranslationChange={translationAttribution.onTranslationChange}
             original={place.name}
             maxNameLength={10}
             inlineCategory
@@ -588,7 +588,7 @@ const PreviewContent = ({
           </Pressable>
         ))}
       </ScrollView>
-      <TranslationAttribution visible={translationAttribution.visible} testID="place-preview-translation-attribution" />
+      <TranslationAttribution testID="place-preview-translation-attribution" />
       </View>
     </View>
   );
@@ -700,6 +700,7 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
   const { t } = useTranslation();
   const styles = useMapSheetStyles();
 
+  const translation = usePlaceReviewTranslation(review.reviewId, review.text);
   const deletion = useDeletePlaceReview(review.placeId, review.reviewId);
   const deleteAction = useContentDeletion(() => deletion.mutateAsync(), undefined, `${review.placeId}:${review.reviewId}`);
   return (
@@ -713,13 +714,14 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
         {review.isOwnReview ? <OwnerContentActions busy={deleteAction.busy} onDelete={review.placeId && review.reviewId ? deleteAction.confirm : undefined} key={`${placeName}-${review.reviewId ?? review.createdAt}-${review.text}`} onEdit={review.onEdit} /> : null}
       </View>
       <AppText
-
+        {...translation.textActions}
         ellipsizeMode="tail"
         numberOfLines={variant === 'summary' ? 2 : undefined}
         style={styles.detailReviewText}
       >
-        {review.text}
+        {translation.texts[0]}
       </AppText>
+      <ContentTranslationActions translation={translation} />
       {review.imageUrls?.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.detailReviewImageStrip} contentContainerStyle={styles.detailReviewImageGrid}>
           {review.imageUrls.map((url, photoIndex) => (
@@ -840,7 +842,6 @@ const ExpandedPlaceContent = ({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMapSheetStyles();
-  const translationAttribution = useTranslationAttribution(place.name);
   const photos = useVisiblePlacePhotos(place.id, fallbackContent?.imageUrls.length
     ? fallbackContent.imageUrls
     : [imageUrl]);
@@ -870,6 +871,8 @@ const ExpandedPlaceContent = ({
     </Pressable>
   );
   const detailAddress = selectPlaceDetailAddress(place.address, fallbackContent);
+  const addressField = detailAddress === place.address.trim() ? 'ADDRESS'
+    : detailAddress === fallbackContent?.roadAddress?.trim() ? 'ROAD_ADDRESS' : 'JIBUN_ADDRESS';
   const verificationSummary = typeof fallbackContent?.reviewParticipantCount === 'number'
     ? [t('map.detail.verifiedCount', { count: fallbackContent.reviewParticipantCount }),
       !fallbackContent.reviewHighlightsComplete && (fallbackContent.reviewSampleSize ?? 0) > 0
@@ -909,7 +912,6 @@ const ExpandedPlaceContent = ({
         </Pressable>
       </View>
 
-    <TranslationAttributionNotice />
     <View {...scrollHandoff.panHandlers} style={styles.sheetContent} testID="map-expanded-place-drag">
     <GlassStyles.ExpandedPlaceScroll
       bounces={false}
@@ -923,7 +925,6 @@ const ExpandedPlaceContent = ({
       <View style={styles.detailHeading} testID="place-detail-drag-heading">
         <PlaceNameTranslation
             placeId={place.id}
-            onTranslationChange={translationAttribution.onTranslationChange}
           original={place.name}
           nameStyle={styles.detailTitle}
           inlineCategory
@@ -1011,7 +1012,7 @@ const ExpandedPlaceContent = ({
         ))}
       </ScrollView>
 
-      <TranslationAttribution visible={translationAttribution.visible} testID="place-detail-translation-attribution" />
+      <TranslationAttribution testID="place-detail-translation-attribution" />
 
       <View style={styles.detailTabs}>
         {(['info', 'reviews'] as const).map((tab) => (
@@ -1037,7 +1038,7 @@ const ExpandedPlaceContent = ({
           <View style={styles.detailInfoBlock}>
             <View style={styles.detailInfoRow}>
               <DetailPinAsset />
-              <TranslatedPlaceName placeId={detailAddress === place.address ? place.id : undefined} field="ADDRESS" name={detailAddress}>{(address, actions) =>
+              <TranslatedPlaceName placeId={place.id} field={addressField} name={detailAddress}>{(address, actions) =>
                 <AppText {...actions} style={styles.detailInfoText}>{address}</AppText>}</TranslatedPlaceName>
             </View>
             {fallbackContent ? (
@@ -1427,7 +1428,7 @@ export default function MapBottomSheet({
         testID="map-sheet-content"
       >
       {/* Keep loaded place data available when an offline refresh fails. */}
-      {!isExpandedPlaceDetail && content.type !== 'home' ? <TranslationAttributionNotice /> : null}
+      {content.type !== 'place-preview' && content.type !== 'home' ? <TranslationAttributionNotice /> : null}
       {content.type === 'place-preview' && detailError && !selectedPlace ? <ApiErrorState error={detailError} busy={detailBusy} onRetry={onRetryDetail} onBack={onBackHome} /> : null}
       {content.type === 'place-preview' && !selectedPlace ? (detailError ? null : <LoadingState variant="place" description={t('placeDetail.loading')} />) : content.type === 'place-preview' && selectedPlace ? (
         snapPoint === 'expanded' ? (

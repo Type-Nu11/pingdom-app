@@ -17,7 +17,7 @@ test('외국어 제목과 미리보기를 한국어로 번역하고 원문으로
   expect(translate).toHaveBeenCalledWith('/translations', { targetLanguage: 'ko', items: [
     { contentId: 901, contentType: 'POST', field: 'TITLE' }, { contentId: 901, contentType: 'POST', field: 'CONTENT' },
   ] }, expect.anything());
-  expect(screen.getByText('번역 · Qwen')).toBeVisible();
+  expect(screen.getByText('AI 번역')).toBeVisible();
   await user.longPress(screen.getByRole('button', { name: '대구 여행' }));
   await user.press(screen.getByRole('button', { name: '원문 보기' }));
   expect(screen.getByText('大邱旅行')).toBeVisible();

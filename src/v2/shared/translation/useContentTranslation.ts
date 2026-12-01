@@ -36,6 +36,11 @@ export function useContentTranslation(items: readonly TranslationItem[], origina
   const show = translated && originalKey !== key;
   const busy = results.some(r => r.isFetching);
   const hasText = enabled.some(Boolean);
+  const failed = results.filter(r => r.isError || r.data?.status === 'NOT_FOUND');
+  function retryFailed() {
+    failed.forEach(r => { void r.refetch(); });
+    setDialogKey(null);
+  }
   function displayPhase() {
     if (translated) return show ? 'translated' : 'original';
     if (busy) return 'checking';
@@ -44,6 +49,7 @@ export function useContentTranslation(items: readonly TranslationItem[], origina
   }
   return {
     phase: displayPhase(), busy, hasText,
+    retryFailed: translated && failed.length ? retryFailed : undefined,
     machineTranslated: show && results.some(r => r.data?.status === 'TRANSLATED'),
     open: dialogKey === key,
     onClose: () => setDialogKey(null),
@@ -57,7 +63,7 @@ export function useContentTranslation(items: readonly TranslationItem[], origina
     } : {},
     onPress: () => {
       if (translated) setOriginalKey(show ? key : null);
-      else results.forEach(r => { if (r.isError || r.data?.status === 'NOT_FOUND') void r.refetch(); });
+      else retryFailed();
       setDialogKey(null);
     },
   };

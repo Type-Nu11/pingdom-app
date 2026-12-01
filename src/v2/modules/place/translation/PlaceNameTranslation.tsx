@@ -1,10 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View, useWindowDimensions, type StyleProp, type TextStyle } from 'react-native';
 import { useTheme } from 'styled-components/native';
 import { Text } from '../../../shared/components/Typography';
 import { useContentTranslation } from '../../../shared/translation/useContentTranslation';
 import ContentTranslationActions from '../../../shared/translation/ContentTranslationActions';
-import type { TranslationDisplayState } from './TranslationAttribution';
 
 type Props = {
   original: string;
@@ -15,16 +14,13 @@ type Props = {
   onNamePress?: () => void;
   category?: React.ReactNode;
   inlineCategory?: boolean;
-  onTranslationChange?: (state: TranslationDisplayState) => void;
 };
 
 export default function PlaceNameTranslation({ original, placeId, nameStyle, maxNameLength, titleMinHeight = 62,
-  onNamePress, category, inlineCategory, onTranslationChange }: Props) {
+  onNamePress, category, inlineCategory }: Props) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const translation = useContentTranslation(placeId ? [{ contentId: placeId, contentType: 'PLACE', field: 'NAME' }] : [], [original]);
-  const translated = translation.machineTranslated;
-  useEffect(() => { onTranslationChange?.({ original, translated }); }, [original, translated, onTranslationChange]);
   const fullName = translation.texts[0];
   const characters = Array.from(fullName);
   const label = maxNameLength && characters.length > maxNameLength ? characters.slice(0, maxNameLength).join('') + '…' : fullName;

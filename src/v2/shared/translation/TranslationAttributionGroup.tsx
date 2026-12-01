@@ -35,9 +35,13 @@ export function useGroupedTranslationAttribution(translated: boolean) {
   return group !== null;
 }
 
+export function useHasGroupedTranslations() {
+  return useContext(Context)?.hasTranslations ?? false;
+}
+
 export function TranslationAttributionNotice() {
-  const group = useContext(Context);
-  if (!group?.hasTranslations) return null;
+  const visible = useHasGroupedTranslations();
+  if (!visible) return null;
   return <View testID="translation-attribution-notice" style={{ alignItems: 'flex-end', paddingHorizontal: 16, paddingVertical: 4 }}>
     <TranslationAttributionBadge />
   </View>;

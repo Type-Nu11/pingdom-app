@@ -18,11 +18,11 @@ test('여러 번역 카드에서 배지를 빼고 목록 옆에 하나만 표시
   await renderWithProviders(<TranslationAttributionGroup>
     <TranslationAttributionNotice /><Result id="first" /><Result id="second" /><Result id="third" />
   </TranslationAttributionGroup>);
-  await waitFor(() => expect(screen.getAllByText(/Qwen/)).toHaveLength(1));
+  await waitFor(() => expect(screen.getAllByText('AI 번역')).toHaveLength(1));
   for (const id of ['first', 'second', 'third']) {
-    expect(within(screen.getByTestId(`result-${id}`)).queryByText(/Qwen/)).toBeNull();
+    expect(within(screen.getByTestId(`result-${id}`)).queryByText('AI 번역')).toBeNull();
   }
-  expect(within(screen.getByTestId('translation-attribution-notice')).getByText(/Qwen/)).toBeVisible();
+  expect(within(screen.getByTestId('translation-attribution-notice')).getByText('AI 번역')).toBeVisible();
 });
 
 test('모두 원문으로 전환하거나 번역된 카드를 제거하면 공통 표시도 없어진다', async () => {
@@ -31,15 +31,15 @@ test('모두 원문으로 전환하거나 번역된 카드를 제거하면 공�
     {mounted && <Result id="two" translated={second} />}
   </TranslationAttributionGroup>;
   const view = await renderWithProviders(renderList(true, true));
-  await waitFor(() => expect(screen.getAllByText(/Qwen/)).toHaveLength(1));
+  await waitFor(() => expect(screen.getAllByText('AI 번역')).toHaveLength(1));
   await view.rerender(renderList(false, true));
-  expect(screen.getAllByText(/Qwen/)).toHaveLength(1);
+  expect(screen.getAllByText('AI 번역')).toHaveLength(1);
   await view.rerender(renderList(false, false));
-  await waitFor(() => expect(screen.queryByText(/Qwen/)).toBeNull());
+  await waitFor(() => expect(screen.queryByText('AI 번역')).toBeNull());
   await view.rerender(renderList(false, true));
-  await waitFor(() => expect(screen.getAllByText(/Qwen/)).toHaveLength(1));
+  await waitFor(() => expect(screen.getAllByText('AI 번역')).toHaveLength(1));
   await view.rerender(renderList(false, true, false));
-  await waitFor(() => expect(screen.queryByText(/Qwen/)).toBeNull());
+  await waitFor(() => expect(screen.queryByText('AI 번역')).toBeNull());
 });
 
 test('서로 다른 목록은 각자 번역 상태를 관리하고 단독 결과는 출처를 유지한다', async () => {
@@ -48,6 +48,6 @@ test('서로 다른 목록은 각자 번역 상태를 관리하고 단독 결과
     <TranslationAttributionGroup><TranslationAttributionNotice /><Result id="original" translated={false} /></TranslationAttributionGroup>
     <Result id="standalone" />
   </>);
-  await waitFor(() => expect(screen.getAllByText(/Qwen/)).toHaveLength(2));
-  expect(within(screen.getByTestId('result-standalone')).getByText(/Qwen/)).toBeVisible();
+  await waitFor(() => expect(screen.getAllByText('AI 번역')).toHaveLength(2));
+  expect(within(screen.getByTestId('result-standalone')).getByText('AI 번역')).toBeVisible();
 });

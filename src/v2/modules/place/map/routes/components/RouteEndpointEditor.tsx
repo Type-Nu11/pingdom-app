@@ -75,7 +75,10 @@ export default function RouteEndpointEditor(props: Props) {
           {typeof p.distanceMeters === 'number' && Number.isFinite(p.distanceMeters) && p.distanceMeters >= 0 && <Text numberOfLines={1} style={{ flexShrink: 1, color: theme.colors.labelAssistive, fontSize: 12 }}>{formatDistance(p.distanceMeters, i18n.resolvedLanguage ?? 'en')}</Text>}
         </View>
         <Text numberOfLines={1} style={{ color: ink, fontSize: 16, fontWeight: '500' }}>{name}</Text>
-        <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{p.category ? t(`map.categories.${toMarkerCategory(p.category)}`) : p.address}</Text>
+        {p.category ? <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{t(`map.categories.${toMarkerCategory(p.category)}`)}</Text>
+          : <TranslatedPlaceName placeId={p.id} field="ADDRESS" name={p.address ?? ''}>{address => (
+            <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{address}</Text>
+          )}</TranslatedPlaceName>}
       </Pressable>
     )}</TranslatedPlaceName>
   );
@@ -104,7 +107,9 @@ export default function RouteEndpointEditor(props: Props) {
               onPress={() => props.onRole(role)} style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 12 }}>
               <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>{role === 'origin' ? <OriginIcon /> : <DestinationIcon />}</View>
               <View style={{ flex: 1, minWidth: 0, gap: 2 }}><Text numberOfLines={1} style={{ color: ink, fontSize: 16, fontWeight: '500' }}>{point?.name ?? t(role === 'origin' ? 'routes.setOrigin' : 'routes.setDestination')}</Text>
-                <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{point?.address || t(`routes.${role}`)}</Text></View>
+                <TranslatedPlaceName placeId={point?.placeId} field="ADDRESS" name={point?.address ?? ''}>
+                  {address => <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{address || t(`routes.${role}`)}</Text>}
+                </TranslatedPlaceName></View>
             </Pressable>;
           })}
         </View>
@@ -123,7 +128,9 @@ export default function RouteEndpointEditor(props: Props) {
                       onPress={() => select({ placeId: p.id, name: p.name, address: p.address, latitude: p.coordinate.lat, longitude: p.coordinate.lng, category: toMarkerCategory(p.category) })}
                       style={{ minHeight: 60, paddingVertical: 12, borderBottomWidth: 1, borderColor: theme.colors.border }}>
                       <Text numberOfLines={1} style={{ color: ink, fontSize: 16, fontWeight: '500' }}>{name}</Text>
-                      <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{p.address}</Text>
+                      <TranslatedPlaceName placeId={p.id} field="ADDRESS" name={p.address ?? ""}>
+                        {address => <Text numberOfLines={1} style={{ color: muted, fontSize: 12 }}>{address}</Text>}
+                      </TranslatedPlaceName>
                     </Pressable>
                   )}</TranslatedPlaceName>
                 ))}

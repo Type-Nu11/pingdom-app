@@ -27,6 +27,7 @@ export default function ContentTranslationActions({ translation }: { translation
       {message ? <Text accessibilityLiveRegion="polite" style={{ fontSize: 14, color: colors.textMuted }}>{copy[message]}</Text> : null}
       {phase !== 'sameLanguage' && <Button label={copy[label]} disabled={busy}
         onPress={translation.onPress} fullWidth variant="secondary" />}
+      {translation.retryFailed && <Button label={copy.retry} disabled={busy} onPress={translation.retryFailed} fullWidth variant="secondary" />}
       {busy ? <ActivityIndicator size="small" color={colors.primary} /> : null}
       <Button label={copy.close} onPress={translation.onClose} fullWidth variant="ghost" />
     </AppModal>
