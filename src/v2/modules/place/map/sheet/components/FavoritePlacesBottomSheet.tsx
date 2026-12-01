@@ -161,9 +161,11 @@ const FavoritePlaceRow = ({
             <AppText {...actions} accessibilityLabel={name} ellipsizeMode="tail" numberOfLines={1} style={styles.placeName}>{name}</AppText>
             <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.placeCategory}>{t(`map.categories.${getFavoriteCategory(place)}`)}</AppText>
           </View>}</TranslatedPlaceName>
-          <AppText accessibilityLabel={`${formatDistance(place, i18n.language)} · ${place.address}`} ellipsizeMode="tail" numberOfLines={1} style={styles.placeMeta}>
-            {formatDistance(place, i18n.language)} · {place.address}
-          </AppText>
+          <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>
+            {(address, actions) => <AppText {...actions} onPress={onPress} accessibilityLabel={`${formatDistance(place, i18n.language)} · ${address}`} ellipsizeMode="tail" numberOfLines={1} style={styles.placeMeta}>
+            {formatDistance(place, i18n.language)} · {address}
+          </AppText>}
+          </TranslatedPlaceName>
         </View>
         <Pressable
           accessibilityLabel={t('map.favorites.remove', { name: place.name })}

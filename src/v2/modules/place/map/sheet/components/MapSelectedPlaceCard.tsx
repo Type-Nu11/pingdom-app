@@ -63,7 +63,9 @@ function Content({ onDirections, onDismiss, onOpenPlace, onReserve, onShare, pla
       <HeadingRow>
         <OpenDetails accessibilityHint={t('map.card.openHint')} accessibilityRole="button" onPress={() => onOpenPlace(place.id)} testID="v2-selected-place-open">
           <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <TitleLine><Name {...actions} numberOfLines={1}>{name}</Name><Category numberOfLines={1}>{place.category}</Category></TitleLine>}</TranslatedPlaceName>
-          <Meta numberOfLines={1}>{place.distanceMeters !== null ? `${formatDistance(place.distanceMeters)} · ` : ''}{place.address}</Meta>
+          <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>
+            {(address, actions) => <Meta {...actions} onPress={() => onOpenPlace(place.id)} numberOfLines={1}>{place.distanceMeters !== null ? `${formatDistance(place.distanceMeters)} · ` : ''}{address}</Meta>}
+          </TranslatedPlaceName>
           <Operating $open={place.currentlyOperating === true}>
             {place.currentlyOperating === null ? t('map.card.statusUnknown') : place.currentlyOperating ? t('map.card.open') : t('map.card.closed')}
           </Operating>

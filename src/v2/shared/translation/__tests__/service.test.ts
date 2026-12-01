@@ -37,3 +37,17 @@ test('guest batches do not send a network request', async () => {
   await expect(translate('en', { contentType: 'PLACE', contentId: 1, field: 'NAME' }, new AbortController().signal)).rejects.toThrow('session');
   expect(post).not.toHaveBeenCalled();
 });
+
+test('서버가 새 리뷰 타입을 거부해도 대표 주소 번역은 성공한다', async () => {
+  const request = mockTranslationApi(() => 'Main Street');
+  const batch = createTranslationBatcher();
+  request.mockRejectedValueOnce(new Error('INVALID_REQUEST_BODY'));
+  const signal = new AbortController().signal;
+  const [review, address] = await Promise.allSettled([
+    batch('en', { contentId: 31, contentType: 'PLACE_REVIEW', field: 'CONTENT' }, signal),
+    batch('en', { contentId: 4, contentType: 'PLACE', field: 'ADDRESS' }, signal),
+  ]);
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(review.status).toBe('rejected');
+  expect(address).toMatchObject({ status: 'fulfilled', value: { text: 'Main Street' } });
+});

@@ -2092,13 +2092,16 @@ test('장소 카드 번역 표시는 목록에 한 번만 나오고 원래 장�
   } finally { spy.mockRestore(); }
 });
 
-test('서버 번역 대상이 아닌 장소 리뷰는 원문과 작성자를 표시한다', async () => {
+test('장소 리뷰 ID로 영어 본문을 표시하고 작성자 이름은 유지한다', async () => {
+  const request = mockTranslationApi(item => item.contentType === 'PLACE_REVIEW' && item.contentId === 9911 ? 'Helpful review' : null);
+  try {
   await renderWithProviders(reviewHighlightsSheet({
     amenities: [], imageUrls: [], statusDescription: '', statusEmphasis: '', reviewState: 'ready',
-    reviewCount: 1, reviews: [{ author: '원문 리뷰 작성자', createdAt: '2026-10-22', text: 'Helpful review', reasons: [], reviewId: 9911 }],
-  }));
-  expect(screen.getByText('Helpful review')).toBeVisible();
+    reviewCount: 1, reviews: [{ author: '원문 리뷰 작성자', createdAt: '2026-10-22', text: '도움이 됐어요', reasons: [], reviewId: 9911 }],
+  }), { language: 'en' });
+  expect(await screen.findByText('Helpful review')).toBeVisible();
   expect(screen.getByText('원문 리뷰 작성자')).toBeVisible();
+  } finally { request.mockRestore(); }
 });
 
 test.each(['LIGHT', 'DARK'] as const)('%s 리뷰 탭은 추천 집계와 정확한 비율을 보여주며 부분 집계임을 알린다', async appearancePreference => {

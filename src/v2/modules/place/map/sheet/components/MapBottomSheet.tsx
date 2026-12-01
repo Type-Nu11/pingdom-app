@@ -8,6 +8,8 @@ import OwnerContentActions from '../../../../../shared/components/OwnerContentAc
 import TranslationAttribution, { useTranslationAttribution } from '../../../translation/TranslationAttribution';
 import { liquidGlass } from '../../../../../shared/theme/liquidGlass';
 import PlaceNameTranslation from '../../../translation/PlaceNameTranslation';
+import { usePlaceReviewTranslation } from '../../../../../shared/translation/usePlaceReviewTranslation';
+import ContentTranslationActions from '../../../../../shared/translation/ContentTranslationActions';
 import TranslatedPlaceName from '../../../../../shared/translation/TranslatedPlaceName';
 import Skeleton, { SkeletonGroup, SkeletonBlock } from '../../../../../shared/components/Skeleton';
 import DetailBackAsset from '../../../../../../assets/v2/icons/place/detail-back.svg';
@@ -700,6 +702,7 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
   const { t } = useTranslation();
   const styles = useMapSheetStyles();
 
+  const translation = usePlaceReviewTranslation(review.reviewId, review.text);
   const deletion = useDeletePlaceReview(review.placeId, review.reviewId);
   const deleteAction = useContentDeletion(() => deletion.mutateAsync(), undefined, `${review.placeId}:${review.reviewId}`);
   return (
@@ -713,13 +716,14 @@ const DetailReviewItem = ({ onOpenImages, placeName, review, variant }: {
         {review.isOwnReview ? <OwnerContentActions busy={deleteAction.busy} onDelete={review.placeId && review.reviewId ? deleteAction.confirm : undefined} key={`${placeName}-${review.reviewId ?? review.createdAt}-${review.text}`} onEdit={review.onEdit} /> : null}
       </View>
       <AppText
-
+        {...translation.textActions}
         ellipsizeMode="tail"
         numberOfLines={variant === 'summary' ? 2 : undefined}
         style={styles.detailReviewText}
       >
-        {review.text}
+        {translation.texts[0]}
       </AppText>
+      <ContentTranslationActions translation={translation} />
       {review.imageUrls?.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.detailReviewImageStrip} contentContainerStyle={styles.detailReviewImageGrid}>
           {review.imageUrls.map((url, photoIndex) => (
@@ -870,6 +874,8 @@ const ExpandedPlaceContent = ({
     </Pressable>
   );
   const detailAddress = selectPlaceDetailAddress(place.address, fallbackContent);
+  const addressField = detailAddress === place.address.trim() ? 'ADDRESS'
+    : detailAddress === fallbackContent?.roadAddress?.trim() ? 'ROAD_ADDRESS' : 'JIBUN_ADDRESS';
   const verificationSummary = typeof fallbackContent?.reviewParticipantCount === 'number'
     ? [t('map.detail.verifiedCount', { count: fallbackContent.reviewParticipantCount }),
       !fallbackContent.reviewHighlightsComplete && (fallbackContent.reviewSampleSize ?? 0) > 0
@@ -1037,7 +1043,7 @@ const ExpandedPlaceContent = ({
           <View style={styles.detailInfoBlock}>
             <View style={styles.detailInfoRow}>
               <DetailPinAsset />
-              <TranslatedPlaceName placeId={detailAddress === place.address ? place.id : undefined} field="ADDRESS" name={detailAddress}>{(address, actions) =>
+              <TranslatedPlaceName placeId={place.id} field={addressField} name={detailAddress}>{(address, actions) =>
                 <AppText {...actions} style={styles.detailInfoText}>{address}</AppText>}</TranslatedPlaceName>
             </View>
             {fallbackContent ? (

@@ -1,3 +1,4 @@
+import TranslatedPlaceName from '../../../../shared/translation/TranslatedPlaceName';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -71,8 +72,8 @@ export default function PlaceListExampleScreen() {
                   label={t(operatingStatus.labelKey)}
                   tone={operatingStatus.tone}
                 />
-                <PlaceName>{place.name}</PlaceName>
-                <PlaceAddress>{place.address}</PlaceAddress>
+                <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <PlaceName {...actions}>{name}</PlaceName>}</TranslatedPlaceName>
+                <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>{(address, actions) => <PlaceAddress {...actions}>{address}</PlaceAddress>}</TranslatedPlaceName>
                 <PlaceMetadata>
                   {t('examplePlaces.englishMenu', {
                     status: t(getSupportLevelLabelKey(place.touristSupport.englishMenu)),

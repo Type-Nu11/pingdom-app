@@ -1,9 +1,9 @@
 import { apiClient, hasApiAccessToken } from '../api/apiClient';
 
-export type PlaceField = 'NAME' | 'ADDRESS' | 'DESCRIPTION' | 'TOURIST_SUMMARY';
+export type PlaceField = 'NAME' | 'ADDRESS' | 'ROAD_ADDRESS' | 'JIBUN_ADDRESS' | 'DESCRIPTION' | 'TOURIST_SUMMARY';
 export type TranslationItem = { contentId: number } & (
   | { contentType: 'POST'; field: 'TITLE' | 'CONTENT' }
-  | { contentType: 'COMMENT'; field: 'CONTENT' }
+  | { contentType: 'COMMENT' | 'PLACE_REVIEW'; field: 'CONTENT' }
   | { contentType: 'PLACE'; field: PlaceField }
 );
 type Result = TranslationItem & {
@@ -48,17 +48,20 @@ async function send(targetLanguage: string, batch: Pending[]) {
 export function createTranslationBatcher() {
   const queues = new Map<string, Pending[]>();
   return (language: string, item: TranslationItem, signal: AbortSignal) => new Promise<DisplayResult | null>((resolve, reject) => {
-    let pending = queues.get(language);
+    // Keep fields added after the first API release out of legacy batches.
+    const extended = item.contentType === 'PLACE_REVIEW' || item.field === 'ROAD_ADDRESS' || item.field === 'JIBUN_ADDRESS';
+    const queueKey = extended ? language + ':' + item.contentType + ':' + item.field : language;
+    let pending = queues.get(queueKey);
     if (!pending) {
       pending = [];
-      queues.set(language, pending);
+      queues.set(queueKey, pending);
       setTimeout(() => {
-        const live = (queues.get(language) ?? []).filter(entry => {
+        const live = (queues.get(queueKey) ?? []).filter(entry => {
           if (!entry.signal.aborted) return true;
           entry.resolve(null);
           return false;
         });
-        queues.delete(language);
+        queues.delete(queueKey);
         for (let offset = 0; offset < live.length; offset += 30) {
           void send(language, live.slice(offset, offset + 30));
         }

@@ -380,7 +380,9 @@ export const RecommendationGridCard = ({
         <TranslatedPlaceName placeId={place.id} name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.gridCardName}>
           {name || t('map.sheet.placeMissing')}
         </AppText>}</TranslatedPlaceName>
-        <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.gridCardDistance}>{place.address}</AppText>
+        <TranslatedPlaceName placeId={place.id} field="ADDRESS" name={place.address}>
+          {(address, actions) => <AppText {...actions} onPress={onPress} ellipsizeMode="tail" numberOfLines={1} style={styles.gridCardDistance}>{address}</AppText>}
+        </TranslatedPlaceName>
       </View>
     </RecommendationCardPressable>
   );
@@ -431,9 +433,11 @@ export const PlaceTrendCard = ({
       <TranslatedPlaceName placeId={place.placeId} name={place.name}>{(name, actions) => <AppText {...actions} numberOfLines={1} style={styles.homeTrendCardName}>
         {name || t('map.sheet.placeMissing')}
       </AppText>}</TranslatedPlaceName>
-      <AppText numberOfLines={1} style={styles.homeTrendCardDistance}>
-        {place.address}
-      </AppText>
+      <TranslatedPlaceName placeId={place.placeId} field="ADDRESS" name={place.address}>
+        {(address, actions) => <AppText {...actions} onPress={onPress} numberOfLines={1} style={styles.homeTrendCardDistance}>
+        {address}
+      </AppText>}
+      </TranslatedPlaceName>
     </View>
   </Pressable>
   );
@@ -490,7 +494,9 @@ export const ExpandedPlaceCard = ({
     </Pressable>
     <View style={styles.homeGridCardBody}>
       <TranslatedPlaceName placeId={place.placeId} name={place.name}>{(name, actions) => <AppText {...actions} ellipsizeMode="tail" numberOfLines={2} style={styles.homeGridCardName}>{name}</AppText>}</TranslatedPlaceName>
-      <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.homeGridCardDistance}>{place.address}</AppText>
+      <TranslatedPlaceName placeId={place.placeId} field="ADDRESS" name={place.address}>
+        {(address, actions) => <AppText {...actions} onPress={onPress} ellipsizeMode="tail" numberOfLines={1} style={styles.homeGridCardDistance}>{address}</AppText>}
+      </TranslatedPlaceName>
     </View>
   </Pressable>
   );
