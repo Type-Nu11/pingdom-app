@@ -3,6 +3,7 @@ import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { screen, within } from '@testing-library/react-native';
 import { renderWithProviders } from '../../../../../../app/testing/testProviders';
 import { darkColors, lightColors } from '../../../../../../shared/theme';
+import { darkLiquidGlass, lightLiquidGlass } from '../../../../../../shared/theme/liquidGlass';
 import MapSheetSurface from '../MapSheetSurface';
 import { SheetMotionProvider } from '../../hooks/useSheetMotionStyle';
 import { useSharedValue } from 'react-native-reanimated';
@@ -12,7 +13,7 @@ jest.mock('react-native-reanimated', () => ({
   interpolate: jest.requireActual('react-native-reanimated/src/interpolation').interpolate,
 }));
 
-test.each(['LIGHT', 'DARK'] as const)('iOS %s: moving glass always has a solid backing when the native effect is unavailable', async appearancePreference => {
+test.each(['LIGHT', 'DARK'] as const)('iOS %s: moving glass retains its translucent shadow backing', async appearancePreference => {
   jest.replaceProperty(Platform, 'OS', 'ios');
   function Sheet() {
     const position = useSharedValue(300);
@@ -22,7 +23,7 @@ test.each(['LIGHT', 'DARK'] as const)('iOS %s: moving glass always has a solid b
   }
   await renderWithProviders(<Sheet />, { appearancePreference });
   expect(screen.getByTestId('sheet-chrome')).toHaveStyle({
-    backgroundColor: (appearancePreference === 'DARK' ? darkColors : lightColors).backgroundAssistive,
+    backgroundColor: (appearancePreference === 'DARK' ? darkLiquidGlass : lightLiquidGlass).shadowFill,
   });
 });
 
