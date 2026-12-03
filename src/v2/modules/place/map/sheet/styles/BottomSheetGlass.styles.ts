@@ -1,4 +1,5 @@
 import { SheetMotionView } from '../hooks/useSheetMotionStyle';
+import { Platform } from 'react-native';
 import styled from 'styled-components/native';
 
 import FrostedSurface from '../../presentation/components/FrostedSurface';
@@ -31,7 +32,10 @@ export const SheetChrome = styled(SheetMotionView)`
   overflow: hidden;
 `;
 
-export const SheetGlass = styled(FrostedSurface)`
+// Keep the sheet tint in its own view while iOS recomposites the blur during a drag.
+export const SheetGlass = styled(FrostedSurface).attrs({
+  material: Platform.OS === 'ios' ? 'frosted' as const : 'liquid' as const,
+})`
   position: absolute;
   top: 0;
   right: 0;
