@@ -28,7 +28,7 @@ import { useAppearance, type AppearancePreference } from '../../../../shared/the
 type SettingsPage = 'account' | 'appearance' | 'language' | 'location' | 'notifications' | 'root';
 
 export type SettingsScreenProps = {
-  initialPage?: 'root' | 'notifications';
+  initialPage?: 'root' | 'notifications' | 'appearance' | 'language';
   onBack: () => void;
   onLogout?: () => Promise<void>;
   onOpenAccountManagement?: () => void;

@@ -268,9 +268,10 @@ export function createAiChatSessionApi(client: ApiClient = apiClient, context?: 
         }
         const args = object(argumentsValue);
         if (Object.keys(args).some(key => !Object.hasOwn(tool.function.parameters.properties, key))) return invalid();
-        if (fn.name === 'navigateToPage') {
-          // Navigation ends this presentation: only one final navigation per tool batch.
-          if (index !== calls.length - 1) return invalid();
+        // Navigation ends the presentation and must be last in a batch.
+        if (fn.name === 'navigateToPage' && index !== calls.length - 1) return invalid();
+        if (fn.name === 'updateAppSettings' || fn.name === 'navigateToPage') {
+          // The app displays the outcome after execution.
           for (let i = deliveries.length - 1; i >= 0; i--) if (deliveries[i].envelope.kind === 'assistant_message') deliveries.splice(i, 1);
         }
         if (fn.name === 'requestReservationDetails') {
@@ -293,7 +294,8 @@ export function createAiChatSessionApi(client: ApiClient = apiClient, context?: 
       if (!deliveries.length) return invalid();
       history = [...messages, { role: 'assistant', content: content ?? null, tool_calls: wireCalls,
         ...(nativeContent ? { nativeContent } : {}) }];
-      queue = deliveries; needsFollowUp = wireCalls.length > 0;
+      queue = deliveries;
+      needsFollowUp = wireCalls.length > 0;
       return dequeue()!;
     } catch (error) {
       chatLog('failure', () => ({ requestId, elapsedMs: Date.now() - startedAt, stage,
@@ -339,7 +341,9 @@ export function createAiChatSessionApi(client: ApiClient = apiClient, context?: 
         }
         if (!completed) throw new VoiceSessionError('DELIVERY_FAILED');
         // Only executor-projected public facts go to the model; no bearer, quote token, or reservation body.
+        const singleSettingsChange = completed.command === 'updateAppSettings' && history.at(-1)?.tool_calls?.length === 1;
         history = [...history, { role: 'tool', tool_call_id: waiting.callId, content: completed.outcome }];
+        if (singleSettingsChange && completed.outcome.status === 'succeeded') needsFollowUp = false;
         if (completed.command === 'navigateToPage' && completed.outcome.status === 'succeeded') needsFollowUp = false;
       }
       waiting = undefined; completed = undefined;

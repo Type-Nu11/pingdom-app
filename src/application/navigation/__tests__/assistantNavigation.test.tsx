@@ -28,6 +28,8 @@ test.each([
   [{ page: 'coupons' }, MAIN_ROUTES.CouponBox, undefined],
   [{ page: 'verifiedPlaces' }, MAIN_ROUTES.VerifiedPlaces, undefined],
   [{ page: 'accountManagement' }, MAIN_ROUTES.AccountManagement, undefined],
+  [{ page: 'languageSettings' }, MAIN_ROUTES.Settings, { initialPage: 'language' }],
+  [{ page: 'appearanceSettings' }, MAIN_ROUTES.Settings, { initialPage: 'appearance' }],
   [{ page: 'notificationSettings' }, MAIN_ROUTES.NotificationSettings, undefined],
   [{ page: 'loginInformation' }, MAIN_ROUTES.SettingsDetail, { detail: 'loginInformation' }],
   [{ page: 'locationSettings' }, MAIN_ROUTES.SettingsDetail, { detail: 'locationSettings' }],

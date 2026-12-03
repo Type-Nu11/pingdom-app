@@ -128,3 +128,12 @@ test.each([
   const fixture = { ...base, kind: 'command_request', command: 'navigateToPage', args };
   expect(validate(fixture)).toBe(false); expect(parseVoiceAssistantEnvelope(fixture).ok).toBe(false);
 });
+
+test.each([
+  [{ language: 'th' }, true], [{ appearance: 'SYSTEM' }, true], [{ language: 'zh-TW', appearance: 'DARK' }, true],
+  [{}, false], [{ language: 'fr' }, false], [{ language: 'en', appearance: 'dim' }, false], [{ notifications: true }, false],
+])('settings schema and runtime agree for %p', (args, allowed) => {
+  const request = { ...base, kind: 'command_request', command: 'updateAppSettings', args };
+  expect(validate(request)).toBe(allowed);
+  expect(parseVoiceAssistantEnvelope(request).ok).toBe(allowed);
+});

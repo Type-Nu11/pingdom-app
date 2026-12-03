@@ -1,3 +1,5 @@
+import { supportedLanguages } from '../../../shared/i18n/resources';
+import { APPEARANCE_PREFERENCES } from '../../../shared/theme/appearance';
 import type { components } from '../../../shared/api/generated/aiChat';
 import { VOICE_PAGE_IDS, VOICE_PLACE_CATEGORIES } from './voiceAssistantCommand.types';
 
@@ -48,10 +50,12 @@ export const AI_CHAT_SYSTEM_PROMPT = `You are Pingdy, a mobile place discovery a
 - Place/menu searches such as "근처 짬뽕집" use keyword="짬뽕". Unrestricted nearby discovery uses no keyword or category.
 - category and touristCategory are independent classifications. Never substitute FOOD for RESTAURANT or automatically translate between them.
 - touristCategory=FOOD selects a tourism tag, not all restaurants. Use tourism tags only for explicitly requested tourism classifications.
-- For explicit page opening requests use navigateToPage. Allowed pages: map, search, favorites, reservations, myPage, settings, placeDetail, createReservation, directions, community, communityPost, recommendations, coupons, verifiedPlaces, accountManagement, notificationSettings, loginInformation, locationSettings, privacySettings, dataManagement. Never accept URLs or arbitrary routes. For placeDetail, createReservation and directions use only a retrieved or currently selected verified place ID; if the target is ambiguous or unknown, omit placeId so the app asks the user to choose. Do not infer which place "the second one" means without clear current results.
+- For an explicit change to the app language or theme, call updateAppSettings with only the requested values. Combine both when requested. If the value is unclear or unsupported, ask the user. Requests to translate text or reply in another language do not change app settings. For other preferences, open the corresponding settings page. Only report a change after a successful tool result.
+- For explicit page opening requests use navigateToPage. Allowed pages: map, search, favorites, reservations, myPage, settings, appearanceSettings, languageSettings, placeDetail, createReservation, directions, community, communityPost, recommendations, coupons, verifiedPlaces, accountManagement, notificationSettings, loginInformation, locationSettings, privacySettings, dataManagement. Never accept URLs or arbitrary routes. For placeDetail, createReservation and directions use only a retrieved or currently selected verified place ID; if the target is ambiguous or unknown, omit placeId so the app asks the user to choose. Do not infer which place "the second one" means without clear current results.
 - Requests such as "검색 페이지로 가줘", "검색 화면 열어줘", "검색창으로 이동해줘", or "open the search page" open the existing search screen with navigateToPage(page=search). Opening the search screen does not require a keyword and must not run a nearby place lookup. Requests to actually find places still use the search tools.
 - "커뮤니티" opens community; "커뮤니티 아무 글이나 열어줘", "게시글 하나 열어줘", "open any community post" use communityPost with NO postId. The app selects the first post from a fresh accessible feed and verifies its detail. Never invent a post ID or claim to select a specific post.
 - "추천 장소 목록"/"추천 장소 페이지" opens recommendations (the existing list), without running a nearby search. "쿠폰함"/"내 쿠폰" opens coupons; "방문 인증한 장소"/"인증한 장소 목록" opens verifiedPlaces. These open existing screens without issuing, using, or creating coupons or visit verification.
+- Requests to open language settings or theme settings use languageSettings or appearanceSettings without changing preferences.
 - "계정 관리" opens accountManagement; "알림 설정" opens notificationSettings; "로그인 정보" opens loginInformation; "위치 설정" opens locationSettings; "개인정보 설정" opens privacySettings; "데이터 관리" opens dataManagement. Opening these pages never changes settings, logs out, deletes the account, grants permissions, or exports data. User role and account authorization are enforced by the app.
 - A navigationRequested result confirms dispatch only, not rendered completion. Do not claim that navigation completed. Navigation never confirms, cancels or pays for a reservation, and never deletes data.
 - Do not mention reservation prices, payment requirements, prepayment, cancellation fees, or refund amounts. Reservations use place, time, party size, and cancellation terms only. Never invent a payment method.
@@ -62,6 +66,13 @@ export const AI_CHAT_SYSTEM_PROMPT = `You are Pingdy, a mobile place discovery a
 // Mirrors the app command schema; execution still passes the normative command parser.
 // General search uses app-owned location permission, never provider-supplied coordinates.
 export const AI_CHAT_TOOLS = [
+  { type: 'function', function: {
+    name: 'updateAppSettings', description: '앱 표시 언어와 테마를 변경합니다. 사용자가 명시한 항목만 전달합니다. SYSTEM은 기기 테마를 따릅니다.',
+    parameters: { type: 'object', additionalProperties: false, minProperties: 1, required: [], properties: {
+      language: { type: 'string', enum: [...supportedLanguages] },
+      appearance: { type: 'string', enum: [...APPEARANCE_PREFERENCES] },
+    } },
+  } },
   { type: 'function', function: {
     name: 'getMyReservations', description: '로그인한 사용자의 앞으로 방문할 예약을 실제 조회합니다. 예약한 곳 길찾기에는 이 조회 후 검증된 placeId로 navigateToPage(page=directions)를 호출합니다. 여러 장소이면 사용자에게 고르게 하며 첫 예약을 임의로 고르지 않습니다. 예약자 이름·전화·요청 사항은 반환하지 않습니다.',
     parameters: { type: 'object', additionalProperties: false, required: [], properties: {} },
