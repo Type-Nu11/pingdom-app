@@ -27,6 +27,61 @@
           "const": "command_request"
         },
         "command": {
+          "const": "updateAppSettings"
+        },
+        "args": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "language": {
+              "enum": [
+                "en",
+                "ko",
+                "ja",
+                "zh-CN",
+                "zh-TW",
+                "vi",
+                "es",
+                "pt-BR",
+                "th"
+              ]
+            },
+            "appearance": {
+              "enum": [
+                "SYSTEM",
+                "LIGHT",
+                "DARK"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "kind",
+        "command",
+        "args"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "kind": {
+          "const": "command_request"
+        },
+        "command": {
           "const": "navigateToPage"
         },
         "args": {
@@ -53,6 +108,8 @@
                     "coupons",
                     "verifiedPlaces",
                     "accountManagement",
+                    "appearanceSettings",
+                    "languageSettings",
                     "notificationSettings",
                     "loginInformation",
                     "locationSettings",

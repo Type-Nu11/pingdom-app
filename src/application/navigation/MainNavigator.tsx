@@ -81,6 +81,9 @@ export function createProductionMainNavigator({
               if (target.page === 'reservations') navigation.navigate(MAIN_ROUTES.ReservationBox);
               else if (target.page === 'myPage') navigation.navigate(MAIN_ROUTES.MyPage);
               else if (target.page === 'settings') navigation.navigate(MAIN_ROUTES.Settings);
+              else if (target.page === 'appearanceSettings' || target.page === 'languageSettings') {
+                navigation.navigate(MAIN_ROUTES.Settings, { initialPage: target.page === 'appearanceSettings' ? 'appearance' : 'language' });
+              }
               else if (target.page === 'coupons') navigation.navigate(MAIN_ROUTES.CouponBox);
               else if (target.page === 'verifiedPlaces') {
                 if (!profile || profile.role === 'MERCHANT_OWNER') return false;
@@ -286,13 +289,15 @@ export function createProductionMainNavigator({
     <V2ScreenBoundary><MyReviewScreen onBack={navigation.goBack} reviewId={route.params.reviewId} onEdit={(reviewId) => navigation.navigate(MAIN_ROUTES.MyReviewEdit, { reviewId })} /></V2ScreenBoundary>
   );
 
-  const SettingsRouteScreen = ({ navigation }: MainScreenProps<'Settings'>) => {
+  const SettingsRouteScreen = ({ navigation, route }: MainScreenProps<'Settings'>) => {
     const logout = useAuthStore((state) => state.logout);
     const openDetail = useSettingsNavigation(navigation);
 
     return (
       <V2ScreenBoundary>
         <SettingsScreen
+          key={route.params?.initialPage ?? 'root'}
+          initialPage={route.params?.initialPage}
           onBack={navigation.goBack}
           onLogout={logout}
           onOpenDetail={openDetail}

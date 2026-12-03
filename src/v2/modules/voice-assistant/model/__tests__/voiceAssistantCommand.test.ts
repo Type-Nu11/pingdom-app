@@ -4,6 +4,7 @@ import { requiresReservationDirectionsLookup } from '../aiChatTools';
 import type { VoiceAssistantCommand, ProviderEnvelope, AppCommandResult } from '../voiceAssistantCommand.types';
 
 const commands = {
+  updateAppSettings: { command: 'updateAppSettings', args: { language: 'en' } },
   getMyReservations: { command: 'getMyReservations', args: {} },
   navigateToPage: { command: 'navigateToPage', args: { page: 'map' } },
   searchNearbyPlaces: { command: 'searchNearbyPlaces', args: { useCurrentLocation: true } },

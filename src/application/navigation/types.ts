@@ -114,7 +114,7 @@ export type MainStackParamList = {
     reservationId: ReservationId;
   };
   ReservationBox: undefined;
-  Settings: undefined;
+  Settings: { initialPage: 'appearance' | 'language' } | undefined;
   AccountManagement: undefined;
   SettingsDetail: { detail: SettingsDetailId };
   NotificationSettings: undefined;

@@ -29,7 +29,8 @@ import { registerAndroidBackOverride } from '../../../../shared/navigation/andro
 import { getBookmarkErrorMessage } from '../../exploration';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'styled-components/native';
-import { syncProfileLanguage } from '../../../../shared/i18n';
+import { useAppearance } from '../../../../shared/theme';
+import { setLanguage, syncProfileLanguage } from '../../../../shared/i18n';
 import { useMapSettingsStore } from '../settings/store/mapSettingsStore';
 import { useRecentSearchStore } from '../../search/store/recentSearchStore';
 import MapBottomSheet, {
@@ -210,6 +211,7 @@ export default function MapScreen({
     feedbackActive.current = isFocused;
     return () => { feedbackActive.current = false; };
   }, [isFocused]);
+  const { setPreference } = useAppearance();
   const { i18n, t } = useTranslation();
   const dialog = useAppDialog();
   const { height, width } = useWindowDimensions();
@@ -1485,6 +1487,10 @@ export default function MapScreen({
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         placeListEnabled: env.featureFlags.placeList,
         navigateToPage: navigateAssistantPage,
+        updateAppSettings: async ({ language, appearance }) => {
+          if (language) await setLanguage(language);
+          if (appearance) await setPreference(appearance);
+        },
         showPlaceOnMap: placeId => {
           if (!Number.isSafeInteger(placeId) || placeId <= 0) return false;
           Keyboard.dismiss();

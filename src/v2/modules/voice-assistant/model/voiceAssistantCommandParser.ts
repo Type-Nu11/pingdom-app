@@ -1,3 +1,5 @@
+import { supportedLanguages } from '../../../shared/i18n/resources';
+import { APPEARANCE_PREFERENCES } from '../../../shared/theme/appearance';
 import { BOOKER_NAME_MAX_LENGTH, BOOKER_PHONE_MAX_LENGTH, REQUEST_NOTE_MAX_LENGTH, BOOKER_PHONE_PATTERN } from '../../booking';
 import { VOICE_PAGE_IDS, VOICE_PLACE_CATEGORIES, VOICE_QUANTITY_LIMITS, VOICE_SCHEMA_VERSION, VOICE_SEARCH_MATCH_SOURCES } from './voiceAssistantCommand.types';
 import type {
@@ -84,6 +86,15 @@ function text(value: unknown): string {
 function command(name: unknown, input: unknown): VoiceAssistantCommand {
   // 객체에서 임의 이름으로 함수를 찾지 않습니다. allowlist 분기만 실행 가능한 명령을 만듭니다.
   switch (name) {
+    case 'updateAppSettings': {
+      const args = record(input, '$.args');
+      exact(args, [], ['language', 'appearance'], '$.args');
+      if (!Object.keys(args).length) fail('MISSING_FIELD', '$.args');
+      return { command: name, args: Object.freeze({
+        ...(Object.hasOwn(args, 'language') ? { language: member(args.language, supportedLanguages, '$.args.language') } : {}),
+        ...(Object.hasOwn(args, 'appearance') ? { appearance: member(args.appearance, APPEARANCE_PREFERENCES, '$.args.appearance') } : {}),
+      }) };
+    }
     case 'getMyReservations': {
       const args = record(input, '$.args'); exact(args, [], [], '$.args');
       return { command: name, args: Object.freeze({}) };

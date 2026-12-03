@@ -29,6 +29,7 @@ export type VoiceCommandRuntime = Readonly<{
   /** User-selected ID only. Authorization still requires an existing successful detail Query. */
   selectedPlaceId?: number;
   /** App-owned allowlisted router/sheet entry. true means dispatch accepted, not rendered completion. */
+  updateAppSettings?: (settings: VoiceCommandOutput['updateAppSettings']) => Promise<void>;
   navigateToPage?: (target: VoiceNavigationTarget) => boolean;
 }>;
 type Queries = {
@@ -386,6 +387,12 @@ export const VOICE_COMMAND_REGISTRY = Object.freeze({
       return Object.freeze({ placeId, fields: Object.freeze(fields) });
     } }),
   prepareReservation: Object.freeze({ name: 'prepareReservation', policy: VOICE_COMMAND_POLICIES.prepareReservation, validate: requireAvailability, handler: prepareReservation }),
+  updateAppSettings: Object.freeze({ name: 'updateAppSettings', policy: VOICE_COMMAND_POLICIES.updateAppSettings, validate: noValidation,
+    handler: async (request: Request<'updateAppSettings'>, ex: Execution) => {
+      if (!ex.runtime.updateAppSettings) throw new VoiceCommandError('FORBIDDEN');
+      await ex.runtime.updateAppSettings(request.args);
+      return request.args;
+    } }),
   navigateToPage: Object.freeze({ name: 'navigateToPage', policy: VOICE_COMMAND_POLICIES.navigateToPage, validate: noValidation, handler: navigateToPage }),
   cancelVoiceSession: Object.freeze({ name: 'cancelVoiceSession', policy: VOICE_COMMAND_POLICIES.cancelVoiceSession, validate: noValidation,
     handler: async () => Object.freeze({ sessionStopped: true as const }) }),
@@ -470,7 +477,7 @@ export function createVoiceCommandDispatcher(options: {
       // Explicit business names use the catalog keyword contract, not a nearby GPS query.
       const nameSearch = 'requiresRuntimeLocation' in entry.policy && entry.policy.requiresRuntimeLocation === 'unlessNameSearch'
         && command.command === 'searchNearbyPlaces' && command.args.matchSource === 'name';
-      if (command.command !== 'navigateToPage' && command.command !== 'getMyReservations' && !nameSearch) requireLocation(initial);
+      if (command.command !== 'updateAppSettings' && command.command !== 'navigateToPage' && command.command !== 'getMyReservations' && !nameSearch) requireLocation(initial);
       invoke.validate(command, ex);
       const data = await invoke.handler(command, ex);
       check();

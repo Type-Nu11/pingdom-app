@@ -1,3 +1,4 @@
+import { getLanguageEndonym } from '../../../shared/i18n';
 import TranslatedPlaceName from '../../../shared/translation/TranslatedPlaceName';
 import { TranslationAttributionGroup, TranslationAttributionNotice } from '../../../shared/translation/TranslationAttributionGroup';
 import React from 'react';
@@ -112,6 +113,13 @@ function VoiceCommandResultBody({ state, onRetry, onShowMap, onOpenPlace, retryD
       <Copy>{slot.startsAt} – {slot.endsAt}</Copy><Copy>{t('voiceAssistant.command.capacity', { count: slot.remainingCapacity })}</Copy>
     </Block>) : <Copy testID="voice-command-empty">{t('voiceAssistant.command.empty')}</Copy>}
   </>;
+  if (result.command === 'updateAppSettings' && result.outcome.status === 'succeeded') {
+    const { language, appearance } = result.outcome.data;
+    return <Block accessibilityLiveRegion="polite">
+      {language && <Copy>{t('settings.language.title')} · {getLanguageEndonym(language)}</Copy>}
+      {appearance && <Copy>{t('settings.appearance.title')} · {t(`settings.appearance.${appearance.toLowerCase()}`)}</Copy>}
+    </Block>;
+  }
   if (result.command === 'navigateToPage') return copy('navigationRequested');
   if (result.command === 'cancelVoiceSession') return copy('canceled');
   if (result.command === 'prepareReservation' && result.outcome.status === 'succeeded') {

@@ -325,3 +325,27 @@ test('named booking-page request searches real IDs then navigates without reserv
     expect(client.getMutationCache().getAll()).toHaveLength(0);
   } finally { await view.unmount(); client.clear(); restore(); }
 });
+
+test('applies explicit app settings from a voice request without location or a second chat request', async () => {
+  const input = { language: 'en', appearance: 'DARK' };
+  const updateAppSettings = jest.fn(async () => {});
+  const post = jest.fn(async () => ({ data: JSON.stringify({
+    type: 'message', role: 'assistant', stop_reason: 'tool_use',
+    content: [{ type: 'tool_use', id: 'settings', name: 'updateAppSettings', input }],
+  }) }));
+  const restore = configureApiTransport({ post } as unknown as ApiTransport);
+  const client = new QueryClient();
+  const wrapper = ({ children }: { children: React.ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  const view = await renderHook(() => hooks.useVoiceCommands({ accountRevision: 'user', location: null,
+    locationPermission: 'denied', radiusKm: 5, timezone: 'Asia/Seoul', placeListEnabled: false, updateAppSettings }), { wrapper });
+  try {
+    await act(async () => { await view.result.current.onFinalInput({
+      text: '앱을 영어랑 다크 모드로 바꿔줘', source: 'voice', signal: new AbortController().signal,
+    }); });
+    expect(updateAppSettings).toHaveBeenCalledTimes(1);
+    expect(updateAppSettings).toHaveBeenCalledWith(input);
+    expect(view.result.current.commandState).toMatchObject({ phase: 'result', result: { command: 'updateAppSettings',
+      outcome: { status: 'succeeded', data: input } } });
+    expect(post).toHaveBeenCalledTimes(1);
+  } finally { await view.unmount(); client.clear(); restore(); }
+});
